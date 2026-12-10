@@ -1,12 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
 @import "tailwindcss";
 
-/*
-  THÈME LIAMM
-  Toutes les couleurs et polices sont définies ici, une seule fois.
-  Utilisation : bg-brand, text-ink, bg-sun, font-display...
-  Pour changer l'ambiance de toute l'app, modifie uniquement ces valeurs.
-*/
 @theme {
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
