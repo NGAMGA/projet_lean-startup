@@ -3,9 +3,9 @@ import { CheckCircle2, PartyPopper, Trophy, X, Zap } from "lucide-react";
 import { useStore } from "../store.jsx";
 import { appliquerAchat } from "../data/gamification.js";
 import { commercesParDistance, trouverCommerce } from "../data/commerces.js";
-import { fmtEuro } from "../utils.js";
+import { fmtEuro, fmtSolde } from "../utils.js";
 
-const MONTANTS_RAPIDES = [5, 10, 20, 35];
+const MONTANTS_RAPIDES = [10, 25, 60, 250];
 
 function lireMontant(texte) {
   const n = parseFloat(String(texte).replace(",", "."));
@@ -66,7 +66,7 @@ function Feuille({ shopIdInitial }) {
             >
               {commercesParDistance.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.nom} · {c.cashback} % cashback
+                  {c.nom} · {c.famille}
                 </option>
               ))}
             </select>
@@ -101,11 +101,10 @@ function Feuille({ shopIdInitial }) {
                 <>
                   <p className="text-sm font-extrabold text-muted">Tu vas gagner</p>
                   <p className="font-display text-2xl font-extrabold text-brand">
-                    +{apercu.liens} liens <span className="text-base text-muted">({fmtEuro(apercu.cashbackEuros)})</span>
+                    +{fmtSolde(apercu.cashbackEuros)} <span className="text-base text-muted">et +{apercu.points} points</span>
                   </p>
                   <p className="mt-1 text-sm font-bold text-brand-dark">
-                    +{apercu.xpAchat} XP{apercu.nouvelleBoutique ? " · nouvelle boutique !" : ""}
-                    {apercu.reductionPct > 0 && ` · combo −${apercu.reductionPct} %`}
+                    +{apercu.points} XP{apercu.combo ? " · combo x2 : points doublés !" : ""}
                   </p>
                 </>
               ) : (
@@ -145,19 +144,21 @@ function Resultat({ recap, fermer }) {
       <p className="mb-4 font-bold text-muted">Chez {recap.commerce.nom}</p>
       <div className="divide-y divide-line rounded-3xl bg-brand-pale px-4 text-left">
         <Ligne label="Achat" valeur={fmtEuro(recap.montant)} />
-        {recap.reductionPct > 0 && (
-          <Ligne label={`Combo −${recap.reductionPct} %`} valeur={`tu paies ${fmtEuro(recap.paye)}`} />
-        )}
         <Ligne
           label={`Cashback ${recap.commerce.cashback} %`}
-          valeur={`+${recap.liens} liens (${fmtEuro(recap.cashbackEuros)})`}
+          valeur={`+${fmtSolde(recap.cashbackEuros)} sur ton solde`}
           fort
         />
         <Ligne
-          label={recap.nouvelleBoutique ? "Nouvelle boutique" : "Fidélité"}
+          label={recap.combo ? "Points de fidélité (combo x2)" : "Points de fidélité"}
+          valeur={`+${recap.points} points`}
+          fort
+        />
+        <Ligne
+          label="Expérience"
           valeur={
             <span className="inline-flex items-center gap-1">
-              <Zap size={16} className="text-sun-dark" /> +{recap.xpAchat} XP
+              <Zap size={16} className="text-sun-dark" /> +{recap.points} XP
             </span>
           }
         />
@@ -167,7 +168,7 @@ function Resultat({ recap, fermer }) {
         <div key={p.id} className="anim-pop mt-3 flex items-center gap-3 rounded-3xl bg-sun-soft p-4 text-left">
           <Trophy className="shrink-0 text-brand-deep" />
           <p className="text-sm font-bold text-brand-deep">
-            Parcours « {p.nom} » terminé ! +{recap.xpParcours / recap.parcoursTermines.length} XP, 1 booster et le badge {p.badge}.
+            Parcours « {p.nom} » terminé ! +{recap.bonusParcours / recap.parcoursTermines.length} points et le badge {p.badge}.
           </p>
         </div>
       ))}
@@ -175,7 +176,7 @@ function Resultat({ recap, fermer }) {
         <div key={n.niveau} className="anim-pop mt-3 flex items-center gap-3 rounded-3xl grad-sun p-4 text-left">
           <PartyPopper className="shrink-0 text-brand-deep" />
           <p className="text-sm font-extrabold text-brand-deep">
-            Niveau {n.niveau} : {n.nom} ! Récompense : {n.recompense}.
+            Niveau {n.niveau} : {n.nom} ! Un booster surprise t'attend.
           </p>
         </div>
       ))}

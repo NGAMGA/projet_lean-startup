@@ -3,7 +3,7 @@ import { Zap } from "lucide-react";
 import { useStore } from "../store.jsx";
 import { trouverCommerce } from "../data/commerces.js";
 import { Avatar, Page, Titre } from "../components/ui.jsx";
-import { fmtDateHeure, fmtEuro } from "../utils.js";
+import { fmtDateHeure, fmtEuro, fmtSolde } from "../utils.js";
 
 export default function Historique() {
   const { etat, ouvrirSimulation } = useStore();
@@ -35,13 +35,13 @@ export default function Historique() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-extrabold">{c.nom}</p>
                     <p className="text-sm font-semibold text-muted">
-                      {fmtDateHeure(h.date)} · {fmtEuro(h.paye)}
+                      {fmtDateHeure(h.date)} · {fmtEuro(h.montant ?? h.paye)}{h.combo ? " · combo x2" : ""}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-extrabold text-brand">+{h.liens} liens</p>
+                    <p className="font-extrabold text-brand">+{fmtSolde(h.cashback ?? 0)}</p>
                     <p className="flex items-center justify-end gap-0.5 text-xs font-extrabold text-muted">
-                      <Zap size={12} className="text-sun-dark" /> +{h.xp} XP
+                      +{h.liens} pts · <Zap size={12} className="text-sun-dark" /> +{h.xp} XP
                     </p>
                   </div>
                 </Link>

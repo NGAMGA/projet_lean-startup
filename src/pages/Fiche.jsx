@@ -2,7 +2,6 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Clock, MapPin, Percent } from "lucide-react";
 import { useStore } from "../store.jsx";
 import { distanceDepuisMoi, formatDistance, minutesMarche, statutOuverture, trouverCommerce } from "../data/commerces.js";
-import { REGLES } from "../data/gamification.js";
 import { Avatar, Page } from "../components/ui.jsx";
 import { itineraireUrl } from "../utils.js";
 
@@ -40,7 +39,7 @@ export default function Fiche() {
               visites > 0 ? "bg-line/70 text-muted" : "bg-brand-soft text-brand"
             }`}
           >
-            {visites > 0 ? `Visitée ${visites} fois` : `Nouveau · +${REGLES.xpNouvelleBoutique} XP`}
+            {visites > 0 ? `Visitée ${visites} fois` : "Nouvelle boutique"}
           </span>
         </div>
       </div>
@@ -67,8 +66,8 @@ export default function Fiche() {
         <li className="flex items-start gap-3 font-bold">
           <Percent className="mt-0.5 shrink-0 text-brand" size={20} />
           <span>
-            {c.cashback} % de cashback en liens
-            <span className="block text-sm font-semibold text-muted">Taux simulé pour la démonstration</span>
+            {c.cashback} % de cashback
+            <span className="block text-sm font-semibold text-muted">Et 1 point par euro dépensé (taux simulé)</span>
           </span>
         </li>
       </ul>

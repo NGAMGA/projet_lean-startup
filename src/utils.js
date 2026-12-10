@@ -8,6 +8,11 @@ export function fmtEuro(n) {
   );
 }
 
+// Affiche toujours 2 décimales : 8,40 €
+export function fmtSolde(n) {
+  return n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+}
+
 export function fmtDateHeure(iso) {
   const d = new Date(iso);
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) +

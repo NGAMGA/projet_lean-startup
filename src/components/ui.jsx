@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { distanceDepuisMoi, formatDistance, statutOuverture } from "../data/commerces.js";
-import { REGLES } from "../data/gamification.js";
 
 export function Avatar({ commerce, taille = "md" }) {
   const tailles = {
@@ -25,7 +24,7 @@ export function Pastille({ visitee }) {
     </span>
   ) : (
     <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-brand">
-      Nouveau · +{REGLES.xpNouvelleBoutique}
+      Nouveau
     </span>
   );
 }

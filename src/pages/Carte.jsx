@@ -4,9 +4,10 @@ import L from "leaflet";
 import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import { LocateFixed, Search } from "lucide-react";
 import { useStore } from "../store.jsx";
-import { comboDuJour, reductionCombo } from "../data/gamification.js";
+import { comboDuJour } from "../data/gamification.js";
 import {
   USER_POS,
+  commerceCorrespond,
   commerces,
   distanceDepuisMoi,
   formatDistance,
@@ -58,9 +59,8 @@ export default function Carte() {
 
   const visitee = (c) => etat.visites[c.id] > 0;
   const liste = useMemo(() => {
-    const q = recherche.trim().toLowerCase();
     return commerces.filter((c) => {
-      if (q && !`${c.nom} ${c.categorie}`.toLowerCase().includes(q)) return false;
+      if (!commerceCorrespond(c, recherche)) return false;
       if (filtre === "jamais") return !(etat.visites[c.id] > 0);
       if (filtre === "ouvertes") return statutOuverture(c).ouvert;
       return true;
@@ -128,7 +128,7 @@ export default function Carte() {
         </div>
         {combo > 0 && (
           <span className="inline-block rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white shadow-card">
-            Combo x{combo} · −{reductionCombo(combo)} % à la prochaine
+            Combo : points x2 dans un autre commerce
           </span>
         )}
       </div>

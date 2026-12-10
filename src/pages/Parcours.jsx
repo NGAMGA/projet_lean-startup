@@ -10,7 +10,7 @@ export default function Parcours() {
 
   return (
     <Page>
-      <Titre sous="Visite les boutiques d'un parcours pour gagner de l'XP, un booster et un badge.">
+      <Titre sous="Visite les boutiques d'un parcours pour gagner des points bonus et un badge.">
         Mes parcours
       </Titre>
       <div className="space-y-4">
@@ -59,7 +59,7 @@ export default function Parcours() {
                 })}
               </ul>
               <p className="mt-3 rounded-2xl bg-sun-soft px-4 py-2.5 text-sm font-extrabold text-brand-deep">
-                Récompense : +{REGLES.xpParcoursTermine} XP, 1 booster et le badge « {p.badge} »
+                Récompense : +{REGLES.bonusParcours} points et le badge « {p.badge} »
               </p>
             </section>
           );

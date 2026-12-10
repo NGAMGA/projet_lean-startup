@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight, Heart, Sparkles } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useStore } from "../store.jsx";
-import { VALEUR_BON_LIENS, comboDuJour, queteDuMoment, reductionCombo } from "../data/gamification.js";
+import { VALEUR_BON_LIENS, comboDuJour, queteDuMoment } from "../data/gamification.js";
 import { commercesParDistance, trouverCommerce } from "../data/commerces.js";
 import { Barre, LigneBoutique, Page } from "../components/ui.jsx";
-import { fmtEuro } from "../utils.js";
+import { fmtSolde } from "../utils.js";
 
 export default function Explorer() {
   const { etat } = useStore();
@@ -16,27 +16,43 @@ export default function Explorer() {
 
   return (
     <Page>
-      <h1 className="font-display text-4xl font-extrabold leading-tight">Bonjour {etat.prenom}</h1>
-      <p className="mb-5 mt-1 font-semibold text-muted">Une petite aventure aujourd'hui ?</p>
+      <h1 className="font-display text-4xl font-extrabold leading-tight">Bonjour {etat.prenom},</h1>
+      <p className="mb-4 mt-1 font-semibold text-muted">Une petite aventure aujourd'hui ?</p>
 
-      <section className="grad-hero relative overflow-hidden rounded-[2rem] p-5 text-white shadow-hero">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-3xl border-2 border-sun/70 bg-sun-soft p-4">
+          <p className="text-sm font-bold text-brand-deep/75">Votre solde</p>
+          <p className="mt-2 whitespace-nowrap font-display text-3xl font-extrabold text-ink">{fmtSolde(etat.solde)}</p>
+        </div>
+        <div className="rounded-3xl border-2 border-sun/70 bg-sun-soft p-4">
+          <p className="text-sm font-bold text-brand-deep/75">Vos points Roka</p>
+          <p className="mt-2 flex items-center gap-2 font-display text-3xl font-extrabold text-ink">
+            {etat.liens}
+            <span className="grid h-8 w-8 place-items-center rounded-full border-[3px] border-ink">
+              <Heart size={15} fill="currentColor" />
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <section className="grad-hero relative mt-4 overflow-hidden rounded-[2rem] p-5 text-white shadow-hero">
         <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <span className="pointer-events-none absolute -bottom-14 -left-8 h-36 w-36 rounded-full bg-white/10" />
-        <div className="relative flex items-start justify-between gap-3">
+        <div className="relative flex items-center justify-between gap-3">
           <div>
-            <p className="font-bold text-white/75">Ma carte Liamm</p>
-            <p className="whitespace-nowrap font-display text-4xl font-extrabold leading-none">{etat.liens} liens</p>
-            <p className="mt-2 font-bold text-white/80">soit {fmtEuro(bons * 5)} à dépenser</p>
+            <p className="font-bold text-white/75">Ma carte Roka</p>
+            <p className="font-display text-2xl font-extrabold leading-tight">Montre ce QR en caisse</p>
+            <p className="mt-2 text-sm font-bold text-white/80">1 scan = cashback + points</p>
           </div>
-          <Link to="/ma-carte" aria-label="Afficher mon QR code" className="rounded-2xl bg-white p-2.5">
-            <QRCodeSVG value={`LIAMM:${etat.membreId}`} size={64} fgColor="#11231e" bgColor="#ffffff" />
+          <Link to="/ma-carte" aria-label="Afficher mon QR code" className="shrink-0 rounded-2xl bg-white p-2.5">
+            <QRCodeSVG value={`ROKA:${etat.membreId}`} size={72} fgColor="#11231e" bgColor="#ffffff" />
           </Link>
         </div>
         <Link
           to="/recompenses"
           className="relative mt-5 flex items-center justify-between rounded-full bg-white px-5 py-3.5 font-extrabold text-brand"
         >
-          {bons} {bons > 1 ? "bons" : "bon"} à dépenser
+          {bons} {bons > 1 ? "bons" : "bon"} de 5 € à dépenser
           <ChevronRight />
         </Link>
       </section>
@@ -44,8 +60,8 @@ export default function Explorer() {
       <div className="mt-4 flex items-center gap-2 rounded-2xl bg-sun-soft px-4 py-2.5 text-sm font-extrabold text-brand-deep">
         <Sparkles size={18} className="shrink-0" />
         {combo > 0
-          ? `Combo du jour x${combo} · −${reductionCombo(combo)} % à la prochaine`
-          : "Fais un premier achat aujourd'hui pour lancer ton combo"}
+          ? "Combo actif : tes points sont doublés dans un autre commerce"
+          : "Combo : un 2e commerce dans la journée double tes points"}
       </div>
 
       <div className="mb-3 mt-7 flex items-baseline justify-between">

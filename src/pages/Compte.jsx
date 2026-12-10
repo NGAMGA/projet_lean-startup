@@ -21,7 +21,7 @@ function Stat({ valeur, label }) {
 }
 
 export default function Compte() {
-  const { etat, reinitialiser } = useStore();
+  const { etat, reinitialiser, donnerBooster } = useStore();
   const niv = niveauActuel(etat.xp);
   const suivant = niveauSuivant(etat.xp);
   const badges = badgesDe(etat);
@@ -80,8 +80,8 @@ export default function Compte() {
           })}
         </ol>
         <p className="mt-4 rounded-2xl bg-brand-pale p-4 text-sm font-bold leading-snug text-muted">
-          {suivant ? `Au niveau ${suivant.niveau} : ${suivant.recompense.charAt(0).toLowerCase()}${suivant.recompense.slice(1)}. ` : "Niveau maximum atteint, bravo ! "}
-          Les XP viennent des découvertes, des parcours et des combos, jamais du montant dépensé.
+          {suivant ? "Chaque niveau franchi te donne un booster surprise. " : "Niveau maximum atteint, bravo ! "}
+          1 € dépensé = 1 XP. Il faut 250 XP pour chacun des 3 premiers niveaux, puis 500 XP.
         </p>
       </section>
 
@@ -103,16 +103,23 @@ export default function Compte() {
 
       <h2 className="mb-2 mt-7 px-1 text-xs font-extrabold uppercase tracking-widest text-muted">Mon activité</h2>
       <div className="divide-y divide-line overflow-hidden rounded-[1.75rem] border border-line bg-white shadow-card">
-        <LigneLien to="/recompenses" titre="Mes récompenses et bons" valeur={`${etat.liens} liens`} />
+        <LigneLien to="/recompenses" titre="Mes récompenses et bons" valeur={`${etat.liens} points`} />
         <LigneLien to="/parcours" titre="Mes parcours" valeur={`${enCours} en cours`} />
         <LigneLien to="/historique" titre="Historique des passages" valeur={`${etat.historique.length}`} />
       </div>
 
+      <h2 className="mb-2 mt-7 px-1 text-xs font-extrabold uppercase tracking-widest text-muted">Outils de test</h2>
+      <button
+        onClick={donnerBooster}
+        className="w-full rounded-full border-2 border-dashed border-sun-dark/50 bg-sun-soft py-3 text-sm font-extrabold text-brand-deep"
+      >
+        🎁 Recevoir un booster (test)
+      </button>
       <button
         onClick={() => {
           if (window.confirm("Remettre le profil de démo à zéro ?")) reinitialiser();
         }}
-        className="mt-8 w-full rounded-full border-2 border-dashed border-line py-3 text-sm font-extrabold text-muted"
+        className="mt-3 w-full rounded-full border-2 border-dashed border-line py-3 text-sm font-extrabold text-muted"
       >
         Réinitialiser la démo
       </button>

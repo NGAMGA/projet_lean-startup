@@ -9,7 +9,7 @@ export default function MaCarte() {
 
   return (
     <Page>
-      <h1 className="font-display text-4xl font-extrabold">Mon QR Liamm</h1>
+      <h1 className="font-display text-4xl font-extrabold">Mon QR Roka</h1>
       <p className="mt-2 font-semibold text-muted">
         Montre-le en caisse. Le commerçant le scanne, tu n'as rien d'autre à faire.
       </p>
@@ -17,7 +17,7 @@ export default function MaCarte() {
       <div className="anim-pop relative mx-auto mt-6 w-fit rounded-[2rem] bg-linear-to-br from-brand via-coral to-sun p-[3px] shadow-hero">
         <div className="rounded-[calc(2rem-3px)] bg-white p-6">
           <QRCodeSVG
-            value={`LIAMM:${etat.membreId}`}
+            value={`ROKA:${etat.membreId}`}
             size={230}
             level="M"
             fgColor="#11231e"

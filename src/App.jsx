@@ -17,14 +17,15 @@ import Historique from "./pages/Historique.jsx";
 function PanneauCote() {
   return (
     <aside className="hidden max-w-sm lg:block">
-      <p className="font-display text-6xl font-extrabold tracking-tight text-brand-dark">Liamm</p>
+      <p className="font-display text-6xl font-extrabold tracking-tight text-brand-dark">Roka</p>
       <p className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink">
         Consommer local, ça rapporte.
       </p>
       <ul className="mt-6 space-y-3 text-lg font-semibold text-muted">
-        <li>🗺️ Découvre les commerces indépendants de Rennes</li>
-        <li>📲 Montre ton QR en caisse, gagne du cashback</li>
-        <li>🎮 Monte en niveau, ouvre des boosters</li>
+        <li>🗺️ Une carte interactive pour repérer les commerçants locaux</li>
+        <li>📲 Un QR code unique à présenter en caisse à chaque achat</li>
+        <li>💶 En un scan : du cashback en euros et des points de fidélité</li>
+        <li>🎮 À chaque niveau, une récompense surprise</li>
       </ul>
       <p className="mt-8 rounded-2xl bg-white/70 p-4 text-sm font-bold text-muted">
         Prototype (MVP) : commerces réels de Rennes, cashback simulé. Aucun partenariat ni paiement réel.
