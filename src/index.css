@@ -1,1 +1,166 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
 @import "tailwindcss";
+
+/*
+  THÈME LIAMM
+  Toutes les couleurs et polices sont définies ici, une seule fois.
+  Utilisation : bg-brand, text-ink, bg-sun, font-display...
+  Pour changer l'ambiance de toute l'app, modifie uniquement ces valeurs.
+*/
+@theme {
+  --font-sans: "Nunito", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Nunito", system-ui, sans-serif;
+
+  /* Violet : identité de la maquette (conservée), rendue plus vive */
+  --color-brand: #6a4cff;
+  --color-brand-dark: #3f26c4;
+  --color-brand-deep: #1f1259;
+  --color-brand-soft: #eee9ff;
+  --color-brand-pale: #f7f4ff;
+
+  /* Accents : XP, récompenses, énergie */
+  --color-sun: #ffc93c;
+  --color-sun-soft: #fff4d1;
+  --color-sun-dark: #d98a00;
+  --color-coral: #ff6b8a;
+  --color-mint: #14b887;
+  --color-mint-soft: #dcf8ee;
+
+  /* Textes et lignes */
+  --color-ink: #1b1438;
+  --color-muted: #6f6a8a;
+  --color-line: #e8e3fa;
+
+  --shadow-card: 0 10px 30px -14px rgb(63 38 196 / 0.28);
+  --shadow-hero: 0 22px 40px -18px rgb(63 38 196 / 0.55);
+  --shadow-phone: 0 40px 90px -30px rgb(31 18 89 / 0.55);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f7f4ff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fond de la page sur grand écran */
+.page-bg {
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, #d9cfff 0%, transparent 60%),
+    radial-gradient(50rem 36rem at 100% 110%, #ffe3ec 0%, transparent 55%),
+    #f3efff;
+}
+
+/* Dégradés réutilisables */
+.grad-header {
+  background: linear-gradient(135deg, #6a4cff 0%, #4a2fd6 55%, #3a1fb0 100%);
+}
+.grad-hero {
+  background:
+    radial-gradient(18rem 12rem at 90% 0%, rgb(255 107 138 / 0.55), transparent 60%),
+    linear-gradient(135deg, #6a4cff 0%, #4a2fd6 60%, #2f1a95 100%);
+}
+.grad-sun {
+  background: linear-gradient(135deg, #ffd35c, #ff9f45);
+}
+
+/* Animations */
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  76% { transform: rotate(-8deg) scale(1.06); }
+  84% { transform: rotate(8deg) scale(1.06); }
+  92% { transform: rotate(-4deg); }
+}
+.anim-pop { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.anim-rise { animation: rise 0.35s ease-out both; }
+.anim-wiggle { animation: wiggle 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-wiggle, .anim-pop, .anim-rise { animation: none; } }
+
+/* Carte Leaflet */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background: #eceaf6;
+}
+.pin-wrap { background: none !important; border: 0 !important; }
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -22px);
+  cursor: pointer;
+}
+.pin-dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: 900;
+  font-size: 18px;
+  box-shadow: 0 6px 14px -4px rgb(63 38 196 / 0.55);
+  transition: transform 0.2s;
+}
+.pin-label {
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px -3px rgb(27 20 56 / 0.35);
+}
+.pin-visited .pin-dot { background: #b9b4cf; box-shadow: none; }
+.pin-selected { z-index: 10; }
+.pin-selected .pin-dot { background: var(--color-ink); transform: scale(1.18); }
+.me-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  background: rgb(37 99 235 / 0.22);
+  display: grid;
+  place-items: center;
+}
+.me-dot::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+/* Cache la barre de défilement des chips */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
