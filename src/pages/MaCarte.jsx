@@ -9,7 +9,7 @@ export default function MaCarte() {
 
   return (
     <Page>
-      <h1 className="font-display text-4xl font-extrabold">Mon QR Roka</h1>
+      <h1 className="font-display text-4xl font-extrabold">Mon Roka</h1>
       <p className="mt-2 font-semibold text-muted">
         Montre-le en caisse. Le commerçant le scanne, tu n'as rien d'autre à faire.
       </p>
