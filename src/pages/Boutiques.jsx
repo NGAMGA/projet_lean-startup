@@ -48,7 +48,7 @@ export default function Boutiques() {
         <button className={chip(!famille)} onClick={() => setFamille(null)}>Toutes</button>
         {FAMILLES.map((f) => (
           <button key={f} className={chip(famille === f)} onClick={() => setFamille(famille === f ? null : f)}>
-            {f}s
+            {f}
           </button>
         ))}
       </div>
