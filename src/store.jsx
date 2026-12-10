@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { appliquerAchat, ouvrirBooster, etatInitial } from "./data/gamification.js";
 
-const CLE = "liamm-demo-v1";
+const CLE = "roka-demo-v1";
 
 function charger() {
   try {
     const brut = localStorage.getItem(CLE);
     if (brut) {
       const e = JSON.parse(brut);
-      if (e && e.version === 1) return e;
+      if (e && e.version === 3) return e;
     }
   } catch {
     /* stockage indisponible : on repart du profil de démo */
@@ -52,6 +52,8 @@ export function StoreProvider({ children }) {
       setEtat(r.etat);
       return r;
     },
+    // Outil de test : ajoute un booster pour pouvoir le tester à volonté
+    donnerBooster: () => setEtat((e) => ({ ...e, boosters: e.boosters + 1 })),
     reinitialiser: () => setEtat(etatInitial()),
   };
 

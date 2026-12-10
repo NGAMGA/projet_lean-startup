@@ -4,30 +4,32 @@
   Tout est regroupé ici pour pouvoir ajuster le barème facilement.
   Le cashback est SIMULÉ : aucun vrai paiement n'est effectué.
 
-  Principe de la maquette : les XP viennent des découvertes, des parcours et
-  des combos, JAMAIS du montant dépensé. Le cashback (en "liens") vient,
-  lui, du montant dépensé.
+  Règles de l'équipe :
+  - 1 € dépensé = 1 point (et 1 XP).
+  - Le cashback vaut 5 % du montant de l'achat, versé en euros sur le solde.
+  - Les 3 premiers niveaux demandent 250 XP chacun, puis 500 XP.
+  - Combo : un achat dans un autre commerce le même jour double les points (et les XP).
+  - Un booster (récompense aléatoire) est offert à chaque passage de niveau.
 */
 import { trouverCommerce } from "./commerces.js";
 
-export const LIENS_PAR_EURO = 20; // 20 liens = 1 € (100 liens = un bon de 5 €)
+// Les "points" (appelés "liens" dans le code) : 100 points = un bon de 5 €.
 export const VALEUR_BON_LIENS = 100;
 
 export const REGLES = {
-  xpNouvelleBoutique: 50,
-  xpAchat: 10,
-  xpParcoursTermine: 100,
-  boosterParcoursTermine: 1,
-  comboParPalier: 5, // % de réduction par boutique déjà visitée aujourd'hui
-  comboMax: 3, // réduction maximale : 15 %
+  cashbackPct: 5, // % du montant, versé en euros
+  pointsParEuro: 1, // 1 € dépensé = 1 point = 1 XP
+  comboMultiplicateur: 2, // points x2 si on a déjà acheté ailleurs aujourd'hui
+  bonusParcours: 50, // points + XP offerts quand un parcours est terminé
 };
 
+// Paliers : 250 XP pour chacun des 3 premiers niveaux, puis 500 XP.
 export const NIVEAUX = [
-  { niveau: 1, nom: "Curieuse", xpRequis: 0, recompense: "Bienvenue dans l'aventure !", gain: {} },
-  { niveau: 2, nom: "Flâneuse", xpRequis: 200, recompense: "1 booster offert", gain: { boosters: 1 } },
-  { niveau: 3, nom: "Exploratrice", xpRequis: 500, recompense: "Le badge Exploratrice et 1 booster", gain: { boosters: 1 } },
-  { niveau: 4, nom: "Guide du quartier", xpRequis: 1000, recompense: "Un bon de 5 € et le titre Guide du quartier", gain: { liens: 100 } },
-  { niveau: 5, nom: "Ambassadrice", xpRequis: 2000, recompense: "Un bon de 10 € et 2 boosters", gain: { liens: 200, boosters: 2 } },
+  { niveau: 1, nom: "Curieuse", xpRequis: 0, gain: {} },
+  { niveau: 2, nom: "Flâneuse", xpRequis: 250, gain: { boosters: 1 } },
+  { niveau: 3, nom: "Exploratrice", xpRequis: 500, gain: { boosters: 1 } },
+  { niveau: 4, nom: "Guide du quartier", xpRequis: 750, gain: { boosters: 1 } },
+  { niveau: 5, nom: "Ambassadrice", xpRequis: 1250, gain: { boosters: 1 } },
 ];
 
 export function niveauActuel(xp) {
@@ -40,7 +42,7 @@ export function niveauSuivant(xp) {
   return NIVEAUX.find((n) => n.xpRequis > xp) || null;
 }
 
-// Même logique que la maquette : "620 / 1000 XP" et une barre à 62 %
+// Barre de progression : "180 / 250 XP" donne 72 %
 export function progression(xp) {
   const suivant = niveauSuivant(xp);
   if (!suivant) return 100;
@@ -56,7 +58,7 @@ export const PARCOURS = [
     description: "Pousse les portes du cœur de Rennes.",
     emoji: "🏛️",
     badge: "Gardien du centre",
-    etapes: ["boulangerie-hoche", "thierry-bouvier", "librairie-saint-germain", "librairie-greenwich"],
+    etapes: ["librairie-saint-germain", "its-only", "la-bijouterie-ethique", "olives-et-saveurs"],
   },
   {
     id: "livres",
@@ -67,12 +69,20 @@ export const PARCOURS = [
     etapes: ["librairie-le-failler", "la-courte-echelle", "librairie-saint-germain", "librairie-greenwich"],
   },
   {
+    id: "trouvailles",
+    nom: "Chasse aux trouvailles",
+    description: "Mode, bijoux et vinyles : les pépites de Rennes.",
+    emoji: "🛍️",
+    badge: "Chineuse",
+    etapes: ["beau-jour", "antoine-et-colette", "atelier-septentrion", "groove-rennes"],
+  },
+  {
     id: "gourmand",
     nom: "Tour gourmand",
-    description: "Les meilleures boulangeries du quartier.",
-    emoji: "🥐",
+    description: "Les épiceries fines à goûter.",
+    emoji: "🧺",
     badge: "Fin gourmet",
-    etapes: ["boulangerie-hoche", "grand-pere-jules", "la-tete-enfarinee", "boulangerie-respire"],
+    etapes: ["olives-et-saveurs", "delizioso", "les-sucres-sales"],
   },
 ];
 
@@ -110,30 +120,33 @@ export function jourISO() {
   return new Date().toLocaleDateString("sv-SE"); // AAAA-MM-JJ, heure locale
 }
 
+// Commerces où l'on a déjà acheté aujourd'hui
 export function comboDuJour(etat) {
   return etat.combo.date === jourISO() ? etat.combo.shops : [];
 }
 
-export function reductionCombo(nbBoutiquesAujourdhui) {
-  return Math.min(nbBoutiquesAujourdhui, REGLES.comboMax) * REGLES.comboParPalier;
+// Le combo est actif si on a déjà acheté aujourd'hui dans un AUTRE commerce
+export function comboActif(etat, shopId) {
+  return comboDuJour(etat).some((id) => id !== shopId);
 }
 
-/* ---------- État de départ (profil de démo : Léa M.) ---------- */
+/* ---------- État de départ (profil de démo : Louise) ---------- */
 
 export function etatInitial() {
   return {
-    version: 1,
+    version: 3,
     membreId: "LM-2610-0042",
-    prenom: "Léa",
-    nom: "Léa M.",
+    prenom: "Louise",
+    nom: "Louise M.",
     membreDepuis: "octobre",
-    xp: 620,
-    liens: 340, // 3 bons de 5 € + 40 liens
-    boosters: 2,
-    visites: { "boulangerie-hoche": 1, "thierry-bouvier": 2, "librairie-le-failler": 1 },
+    xp: 0,
+    solde: 0, // cashback en euros
+    liens: 0, // points de fidélité
+    boosters: 0, // un booster n'arrive qu'en passant un niveau
+    visites: {},
     historique: [],
-    combo: { date: jourISO(), shops: ["thierry-bouvier"] },
-    niveauxAtteints: [1, 2, 3],
+    combo: { date: jourISO(), shops: [] },
+    niveauxAtteints: [1],
   };
 }
 
@@ -141,15 +154,20 @@ export function etatInitial() {
 
 const arrondi2 = (n) => Math.round(n * 100) / 100;
 
-function appliquerGains(etat, { liens = 0, xp = 0, boosters = 0 }) {
-  let s = { ...etat, liens: etat.liens + liens, xp: etat.xp + xp, boosters: etat.boosters + boosters };
+function appliquerGains(etat, { liens = 0, xp = 0, boosters = 0, solde = 0 }) {
+  let s = {
+    ...etat,
+    solde: arrondi2(etat.solde + solde),
+    liens: etat.liens + liens,
+    xp: etat.xp + xp,
+    boosters: etat.boosters + boosters,
+  };
   const niveauxGagnes = [];
   for (const n of NIVEAUX) {
     if (s.xp >= n.xpRequis && !s.niveauxAtteints.includes(n.niveau)) {
       s = {
         ...s,
         niveauxAtteints: [...s.niveauxAtteints, n.niveau],
-        liens: s.liens + (n.gain.liens || 0),
         boosters: s.boosters + (n.gain.boosters || 0),
       };
       niveauxGagnes.push(n);
@@ -163,31 +181,30 @@ export function appliquerAchat(etat, shopId, montant) {
   const c = trouverCommerce(shopId);
   const montantOk = arrondi2(Math.max(0, montant));
   const aujourdhui = comboDuJour(etat);
-  const dejaVuAujourdhui = aujourdhui.includes(shopId);
+  const combo = comboActif(etat, shopId);
+  const multiplicateur = combo ? REGLES.comboMultiplicateur : 1;
   const nouvelleBoutique = !((etat.visites[shopId] || 0) > 0);
 
-  const reductionPct = dejaVuAujourdhui ? 0 : reductionCombo(aujourdhui.length);
-  const paye = arrondi2(montantOk * (1 - reductionPct / 100));
-  const cashbackEuros = arrondi2((paye * c.cashback) / 100);
-  const liensGagnes = Math.round(cashbackEuros * LIENS_PAR_EURO);
-  const xpAchat = nouvelleBoutique ? REGLES.xpNouvelleBoutique : REGLES.xpAchat;
+  const cashbackEuros = arrondi2((montantOk * REGLES.cashbackPct) / 100);
+  const pointsBase = Math.max(1, Math.round(montantOk * REGLES.pointsParEuro));
+  const points = pointsBase * multiplicateur; // les XP suivent les points
 
   const visites = { ...etat.visites, [shopId]: (etat.visites[shopId] || 0) + 1 };
   const parcoursTermines = PARCOURS.filter(
     (p) => !avancementParcours(p, etat.visites).termine && avancementParcours(p, visites).termine,
   );
-  const xpParcours = parcoursTermines.length * REGLES.xpParcoursTermine;
-  const boostersParcours = parcoursTermines.length * REGLES.boosterParcoursTermine;
+  const bonusParcours = parcoursTermines.length * REGLES.bonusParcours;
 
-  const shopsAujourdhui = dejaVuAujourdhui ? aujourdhui : [...aujourdhui, shopId];
+  const shopsAujourdhui = aujourdhui.includes(shopId) ? aujourdhui : [...aujourdhui, shopId];
   const entree = {
     id: Date.now(),
     shopId,
     montant: montantOk,
-    paye,
-    reductionPct,
-    liens: liensGagnes,
-    xp: xpAchat + xpParcours,
+    paye: montantOk,
+    cashback: cashbackEuros,
+    liens: points + bonusParcours,
+    xp: points + bonusParcours,
+    combo,
     date: new Date().toISOString(),
   };
 
@@ -198,9 +215,9 @@ export function appliquerAchat(etat, shopId, montant) {
     historique: [entree, ...etat.historique],
   };
   const { etat: apres, niveauxGagnes } = appliquerGains(base, {
-    liens: liensGagnes,
-    xp: xpAchat + xpParcours,
-    boosters: boostersParcours,
+    liens: points + bonusParcours,
+    solde: cashbackEuros,
+    xp: points + bonusParcours,
   });
 
   return {
@@ -208,16 +225,15 @@ export function appliquerAchat(etat, shopId, montant) {
     recap: {
       commerce: c,
       montant: montantOk,
-      paye,
-      reductionPct,
       cashbackEuros,
-      liens: liensGagnes,
-      xpAchat,
+      points,
+      pointsBase,
+      combo,
+      multiplicateur,
       nouvelleBoutique,
       parcoursTermines,
-      xpParcours,
+      bonusParcours,
       niveauxGagnes,
-      comboApres: shopsAujourdhui.length,
     },
   };
 }
@@ -225,11 +241,12 @@ export function appliquerAchat(etat, shopId, montant) {
 /* ---------- Boosters ---------- */
 
 export const LOOT = [
-  { poids: 40, titre: "+20 liens", detail: "Un petit coup de pouce", gain: { liens: 20 }, rarete: "Commun", emoji: "🪙" },
+  { poids: 35, titre: "+20 points", detail: "Un petit coup de pouce", gain: { liens: 20 }, rarete: "Commun", emoji: "🪙" },
   { poids: 25, titre: "+30 XP", detail: "Direction le niveau suivant", gain: { xp: 30 }, rarete: "Commun", emoji: "⚡" },
-  { poids: 20, titre: "+50 liens", detail: "Joli butin !", gain: { liens: 50 }, rarete: "Rare", emoji: "💎" },
-  { poids: 10, titre: "+100 XP", detail: "Un gros bond en avant", gain: { xp: 100 }, rarete: "Rare", emoji: "🚀" },
-  { poids: 5, titre: "Un bon de 5 €", detail: "100 liens d'un coup", gain: { liens: 100 }, rarete: "Épique", emoji: "🎟️" },
+  { poids: 15, titre: "+1 € de cashback", detail: "Directement sur ton solde", gain: { solde: 1 }, rarete: "Rare", emoji: "💶" },
+  { poids: 15, titre: "+50 points", detail: "Joli butin !", gain: { liens: 50 }, rarete: "Rare", emoji: "💎" },
+  { poids: 6, titre: "+100 XP", detail: "Un gros bond en avant", gain: { xp: 100 }, rarete: "Rare", emoji: "🚀" },
+  { poids: 4, titre: "+3 € de cashback", detail: "Le jackpot du jour !", gain: { solde: 3 }, rarete: "Épique", emoji: "🎟️" },
 ];
 
 export function ouvrirBooster(etat) {
