@@ -10,18 +10,18 @@ export default function TopBar() {
 
   return (
     <header className="grad-header relative z-20 shrink-0 rounded-b-[2rem] px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] text-white shadow-card">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 min-[380px]:gap-3">
         <Link
           to="/compte"
           aria-label="Mon niveau"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/15 ring-4 ring-white/20"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/15 ring-4 ring-white/20 min-[380px]:h-14 min-[380px]:w-14"
         >
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-brand">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-white font-display text-xl font-extrabold text-brand min-[380px]:h-11 min-[380px]:w-11 min-[380px]:text-2xl">
             {niv.niveau}
           </span>
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-xl font-extrabold leading-tight">{niv.nom}</p>
+          <p className="truncate font-display text-base font-extrabold leading-tight min-[380px]:text-xl">{niv.nom}</p>
           <p className="text-sm font-semibold text-white/70">Niveau {niv.niveau}</p>
         </div>
         <button

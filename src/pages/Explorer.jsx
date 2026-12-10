@@ -29,7 +29,7 @@ export default function Explorer() {
             <p className="mt-2 font-bold text-white/80">soit {fmtEuro(bons * 5)} à dépenser</p>
           </div>
           <Link to="/ma-carte" aria-label="Afficher mon QR code" className="rounded-2xl bg-white p-2.5">
-            <QRCodeSVG value={`LIAMM:${etat.membreId}`} size={64} fgColor="#4a2fd6" bgColor="#ffffff" />
+            <QRCodeSVG value={`LIAMM:${etat.membreId}`} size={64} fgColor="#11231e" bgColor="#ffffff" />
           </Link>
         </div>
         <Link

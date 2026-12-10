@@ -116,7 +116,7 @@ function Feuille({ shopIdInitial }) {
             <button
               disabled={!montant}
               onClick={() => setRecap(acheter(shopId, montant))}
-              className="w-full rounded-full bg-brand py-4 text-lg font-extrabold text-white shadow-[0_14px_24px_-10px_rgb(106_76_255/0.8)] transition active:scale-[0.98] disabled:opacity-40"
+              className="w-full rounded-full bg-brand py-4 text-lg font-extrabold text-white shadow-cta transition active:scale-[0.98] disabled:opacity-40"
             >
               Valider chez {commerce.nom}
             </button>

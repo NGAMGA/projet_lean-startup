@@ -67,7 +67,7 @@ function Contenu() {
           {etat.boosters > 0 && (
             <button
               onClick={ouvrir}
-              className="w-full rounded-full bg-brand py-3.5 text-lg font-extrabold text-white shadow-[0_14px_24px_-10px_rgb(106_76_255/0.8)]"
+              className="w-full rounded-full bg-brand py-3.5 text-lg font-extrabold text-white shadow-cta"
             >
               {resultat ? `Ouvrir le suivant (${etat.boosters})` : `Ouvrir (${etat.boosters} dispo)`}
             </button>

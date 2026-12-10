@@ -20,7 +20,7 @@ export default function MaCarte() {
             value={`LIAMM:${etat.membreId}`}
             size={230}
             level="M"
-            fgColor="#3f26c4"
+            fgColor="#11231e"
             bgColor="#ffffff"
             aria-label="Mon QR code de membre"
           />
@@ -37,7 +37,7 @@ export default function MaCarte() {
 
       <button
         onClick={() => ouvrirSimulation()}
-        className="mt-5 w-full rounded-full bg-brand py-4 text-lg font-extrabold text-white shadow-[0_14px_24px_-10px_rgb(106_76_255/0.8)] transition active:scale-[0.98]"
+        className="mt-5 w-full rounded-full bg-brand py-4 text-lg font-extrabold text-white shadow-cta transition active:scale-[0.98]"
       >
         Simuler le passage en caisse
       </button>

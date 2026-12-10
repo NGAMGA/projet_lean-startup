@@ -84,7 +84,7 @@ export default function Fiche() {
         </a>
         <button
           onClick={() => ouvrirSimulation(c.id)}
-          className="rounded-full bg-brand py-3.5 font-extrabold text-white shadow-[0_14px_24px_-10px_rgb(106_76_255/0.8)]"
+          className="rounded-full bg-brand py-3.5 font-extrabold text-white shadow-cta"
         >
           Simuler un achat
         </button>

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
 @import "tailwindcss";
 
 /*
@@ -8,31 +8,32 @@
   Pour changer l'ambiance de toute l'app, modifie uniquement ces valeurs.
 */
 @theme {
-  --font-sans: "Nunito", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Nunito", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
 
-  /* Violet : identité de la maquette (conservée), rendue plus vive */
-  --color-brand: #6a4cff;
-  --color-brand-dark: #3f26c4;
-  --color-brand-deep: #1f1259;
-  --color-brand-soft: #eee9ff;
-  --color-brand-pale: #f7f4ff;
+  /* Vert sapin : couleur principale (local, cashback) */
+  --color-brand: #0e7a5f;
+  --color-brand-dark: #0a5a47;
+  --color-brand-deep: #07382d;
+  --color-brand-soft: #def1e8;
+  --color-brand-pale: #f7f2e8; /* crème : fond de l'app */
 
   /* Accents : XP, récompenses, énergie */
-  --color-sun: #ffc93c;
-  --color-sun-soft: #fff4d1;
-  --color-sun-dark: #d98a00;
-  --color-coral: #ff6b8a;
-  --color-mint: #14b887;
-  --color-mint-soft: #dcf8ee;
+  --color-sun: #ffbf3c;
+  --color-sun-soft: #fff0cc;
+  --color-sun-dark: #c77d00;
+  --color-coral: #ee6c4d; /* terracotta */
+  --color-mint: #12996a;
+  --color-mint-soft: #d8f3e6;
 
   /* Textes et lignes */
-  --color-ink: #1b1438;
-  --color-muted: #6f6a8a;
-  --color-line: #e8e3fa;
+  --color-ink: #11231e;
+  --color-muted: #5f6f69;
+  --color-line: #e6dfd0;
 
-  --shadow-card: 0 10px 30px -14px rgb(63 38 196 / 0.28);
-  --shadow-hero: 0 22px 40px -18px rgb(63 38 196 / 0.55);
+  --shadow-card: 0 10px 30px -14px rgb(7 56 45 / 0.28);
+  --shadow-hero: 0 22px 40px -18px rgb(7 56 45 / 0.55);
+  --shadow-cta: 0 14px 24px -10px rgb(14 122 95 / 0.7);
   --shadow-phone: 0 40px 90px -30px rgb(31 18 89 / 0.55);
 }
 
@@ -44,7 +45,7 @@ body,
 
 body {
   margin: 0;
-  background: #f7f4ff;
+  background: #f7f2e8;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -54,22 +55,23 @@ body {
 /* Fond de la page sur grand écran */
 .page-bg {
   background:
-    radial-gradient(60rem 40rem at 10% -10%, #d9cfff 0%, transparent 60%),
-    radial-gradient(50rem 36rem at 100% 110%, #ffe3ec 0%, transparent 55%),
-    #f3efff;
+    radial-gradient(60rem 40rem at 10% -10%, #cfe9dd 0%, transparent 60%),
+    radial-gradient(50rem 36rem at 100% 110%, #ffe0cf 0%, transparent 55%),
+    #f3ede1;
 }
 
 /* Dégradés réutilisables */
 .grad-header {
-  background: linear-gradient(135deg, #6a4cff 0%, #4a2fd6 55%, #3a1fb0 100%);
+  background: linear-gradient(135deg, #12906f 0%, #0b6b53 55%, #07483a 100%);
 }
 .grad-hero {
   background:
-    radial-gradient(18rem 12rem at 90% 0%, rgb(255 107 138 / 0.55), transparent 60%),
-    linear-gradient(135deg, #6a4cff 0%, #4a2fd6 60%, #2f1a95 100%);
+    radial-gradient(16rem 11rem at 92% 0%, rgb(255 122 69 / 0.55), transparent 62%),
+    radial-gradient(rgb(255 255 255 / 0.10) 1.2px, transparent 1.4px) 0 0 / 14px 14px,
+    linear-gradient(135deg, #12906f 0%, #0b6b53 55%, #064634 100%);
 }
 .grad-sun {
-  background: linear-gradient(135deg, #ffd35c, #ff9f45);
+  background: linear-gradient(135deg, #ffd35c, #ffa83d);
 }
 
 /* Animations */
@@ -88,6 +90,10 @@ body {
   84% { transform: rotate(8deg) scale(1.06); }
   92% { transform: rotate(-4deg); }
 }
+@keyframes shine {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
 .anim-pop { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 .anim-rise { animation: rise 0.35s ease-out both; }
 .anim-wiggle { animation: wiggle 3.2s ease-in-out infinite; }
@@ -98,7 +104,7 @@ body {
   width: 100%;
   height: 100%;
   font-family: var(--font-sans);
-  background: #eceaf6;
+  background: #ece8de;
 }
 .pin-wrap { background: none !important; border: 0 !important; }
 .pin {
@@ -122,7 +128,7 @@ body {
   color: #fff;
   font-weight: 900;
   font-size: 18px;
-  box-shadow: 0 6px 14px -4px rgb(63 38 196 / 0.55);
+  box-shadow: 0 6px 14px -4px rgb(7 56 45 / 0.55);
   transition: transform 0.2s;
 }
 .pin-label {
@@ -136,7 +142,7 @@ body {
   white-space: nowrap;
   box-shadow: 0 3px 8px -3px rgb(27 20 56 / 0.35);
 }
-.pin-visited .pin-dot { background: #b9b4cf; box-shadow: none; }
+.pin-visited .pin-dot { background: #b9b2a3; box-shadow: none; }
 .pin-selected { z-index: 10; }
 .pin-selected .pin-dot { background: var(--color-ink); transform: scale(1.18); }
 .me-dot {

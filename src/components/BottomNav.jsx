@@ -25,7 +25,7 @@ export default function BottomNav() {
               }
             >
               {centre ? (
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-[0_12px_24px_-8px_rgb(106_76_255/0.8)] ring-[5px] ring-white">
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-cta ring-[5px] ring-white">
                   <Icon size={30} strokeWidth={2.2} />
                 </span>
               ) : (
