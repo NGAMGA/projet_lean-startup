@@ -1,5 +1,6 @@
 
-import { NIVEAUX } from "./gamification.js";
+
+import { ajouterXP as ajouterXPGamification } from "./gamification.js";
 import { trouverCommerce } from "./commerces.js";
 
 const AVENTURES = [
@@ -52,32 +53,10 @@ function aventureActuelle(semaine) {
   return AVENTURES[numero % AVENTURES.length];
 }
 
-// Utilisé notamment par les récompenses des campagnes commerçants.
+// Les bonus XP utilisent le même système que les achats.
+// Ils peuvent donc déclencher les récompenses de passage de niveau.
 export function ajouterXP(etat, xp) {
-  let resultat = {
-    ...etat,
-    xp: (etat.xp || 0) + xp,
-    boosters: etat.boosters || 0,
-    niveauxAtteints: etat.niveauxAtteints || [1],
-  };
-
-  // Les niveaux restent internes et ne donnent plus de boosters.
-  for (const niveau of NIVEAUX) {
-    if (
-      resultat.xp >= niveau.xpRequis &&
-      !resultat.niveauxAtteints.includes(niveau.niveau)
-    ) {
-      resultat = {
-        ...resultat,
-        niveauxAtteints: [
-          ...resultat.niveauxAtteints,
-          niveau.niveau,
-        ],
-      };
-    }
-  }
-
-  return resultat;
+  return ajouterXPGamification(etat, xp);
 }
 
 export function getQuetesHebdo(etat) {
@@ -126,7 +105,7 @@ export function getQuetesHebdo(etat) {
       instructions: [
         "Découvre les commerces partenaires de Roka.",
         "Choisis une boutique locale.",
-        "Effectue un achat et fais-le valider.",
+        "Effectue un achat.",
       ],
       progression: Math.min(achats.length, 1),
       objectif: 1,
@@ -299,8 +278,8 @@ export function majQuetesHebdo(etat) {
     ]),
   ];
 
-  // Un booster est attribué pour chaque paire de missions terminées.
-  const nombreBoostersDus = Math.floor(validees.length / 2);
+  // Un booster est attribué pour chaque mission terminée.
+  const nombreBoostersDus = validees.length;
   const boostersDejaAttribues = ancienEtat.boostersAttribues || 0;
 
   const nouveauxBoosters = Math.max(
@@ -329,6 +308,3 @@ export function majQuetesHebdo(etat) {
 export function validerParrainageDemo(etat) {
   return etat;
 }
-
-
-

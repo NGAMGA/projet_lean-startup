@@ -1,4 +1,5 @@
 
+
 /*
   RÈGLES DE JEU (MVP)
 
@@ -6,8 +7,9 @@
   - Cashback de 5 % sur les achats.
   - Les points de fidélité dépendent du montant dépensé.
   - Un achat dans un autre commerce le même jour double les points.
-  - Les boosters sont attribués toutes les deux missions terminées.
   - Les niveaux restent internes : ils ne sont pas affichés à l'utilisateur.
+  - Chaque passage de niveau attribue une récompense.
+  - Les boosters restent indépendants des niveaux.
 */
 
 import { trouverCommerce } from "./commerces.js";
@@ -24,10 +26,30 @@ export const REGLES = {
 
 export const NIVEAUX = [
   { niveau: 1, nom: "Curieuse", xpRequis: 0, gain: {} },
-  { niveau: 2, nom: "Flâneuse", xpRequis: 250, gain: {} },
-  { niveau: 3, nom: "Exploratrice", xpRequis: 500, gain: {} },
-  { niveau: 4, nom: "Guide du quartier", xpRequis: 750, gain: {} },
-  { niveau: 5, nom: "Ambassadrice", xpRequis: 1250, gain: {} },
+  {
+    niveau: 2,
+    nom: "Flâneuse",
+    xpRequis: 250,
+    gain: { solde: 1 },
+  },
+  {
+    niveau: 3,
+    nom: "Exploratrice",
+    xpRequis: 500,
+    gain: { xp: 50 },
+  },
+  {
+    niveau: 4,
+    nom: "Guide du quartier",
+    xpRequis: 750,
+    gain: { solde: 2 },
+  },
+  {
+    niveau: 5,
+    nom: "Ambassadrice",
+    xpRequis: 1250,
+    gain: { xp: 100 },
+  },
 ];
 
 export function niveauActuel(xp) {
@@ -45,11 +67,18 @@ export function niveauSuivant(xp) {
 }
 
 export function progression(xp) {
+  const courant = niveauActuel(xp);
   const suivant = niveauSuivant(xp);
 
   if (!suivant) return 100;
 
-  return Math.min(100, Math.round((xp / suivant.xpRequis) * 100));
+  const xpDansNiveau = xp - courant.xpRequis;
+  const xpNecessaires = suivant.xpRequis - courant.xpRequis;
+
+  return Math.min(
+    100,
+    Math.max(0, Math.round((xpDansNiveau / xpNecessaires) * 100)),
+  );
 }
 
 /* ---------- Parcours ---------- */
@@ -235,7 +264,6 @@ function appliquerGains(
     liens: (etat.liens || 0) + liens,
     xp: (etat.xp || 0) + xp,
     boosters: (etat.boosters || 0) + boosters,
-    // Un seul bouclier peut être conservé à la fois.
     boucliers: Math.min(
       1,
       (etat.boucliers || 0) + boucliers,
@@ -243,29 +271,58 @@ function appliquerGains(
   };
 
   const niveauxGagnes = [];
+  const recompensesNiveaux = [];
+  const niveauxDejaAtteints = [...(s.niveauxAtteints || [1])];
 
-  // Les niveaux progressent, mais ne distribuent plus de boosters.
+  // Chaque niveau et sa récompense ne sont attribués qu'une seule fois.
   for (const n of NIVEAUX) {
     if (
       s.xp >= n.xpRequis &&
-      !(s.niveauxAtteints || [1]).includes(n.niveau)
+      !niveauxDejaAtteints.includes(n.niveau)
     ) {
-      s = {
-        ...s,
-        niveauxAtteints: [
-          ...(s.niveauxAtteints || [1]),
-          n.niveau,
-        ],
-      };
-
+      niveauxDejaAtteints.push(n.niveau);
       niveauxGagnes.push(n);
+
+      const gain = n.gain || {};
+
+      if (gain.solde) {
+        s.solde = arrondi2(s.solde + gain.solde);
+      }
+
+      if (gain.xp) {
+        s.xp += gain.xp;
+      }
+
+      if (gain.liens) {
+        s.liens += gain.liens;
+      }
+
+      recompensesNiveaux.push({
+        niveau: n.niveau,
+        gain,
+      });
     }
   }
+
+  s = {
+    ...s,
+    niveauxAtteints: niveauxDejaAtteints,
+  };
 
   return {
     etat: s,
     niveauxGagnes,
+    recompensesNiveaux,
   };
+}
+
+/*
+  Ajoute des XP en utilisant le même système de progression.
+  Les bonus XP des campagnes et des boosters peuvent donc
+  également déclencher une récompense de niveau.
+*/
+export function ajouterXP(etat, montant) {
+  return appliquerGains(etat, { xp: montant }).etat;
 }
 
 /* ---------- Achat ---------- */
@@ -336,7 +393,11 @@ export function appliquerAchat(etat, shopId, montant) {
     historique: [entree, ...etat.historique],
   };
 
-  const { etat: apres, niveauxGagnes } = appliquerGains(base, {
+  const {
+    etat: apres,
+    niveauxGagnes,
+    recompensesNiveaux,
+  } = appliquerGains(base, {
     liens: liensTotal,
     solde: cashbackEuros,
     xp: xpTotal,
@@ -358,6 +419,7 @@ export function appliquerAchat(etat, shopId, montant) {
       parcoursTermines,
       bonusParcours,
       niveauxGagnes,
+      recompensesNiveaux,
     },
   };
 }
@@ -460,7 +522,11 @@ export function ouvrirBooster(etat) {
     }
   }
 
-  const { etat: apres, niveauxGagnes } = appliquerGains(
+  const {
+    etat: apres,
+    niveauxGagnes,
+    recompensesNiveaux,
+  } = appliquerGains(
     {
       ...etat,
       boosters: etat.boosters - 1,
@@ -472,5 +538,6 @@ export function ouvrirBooster(etat) {
     etat: apres,
     loot,
     niveauxGagnes,
+    recompensesNiveaux,
   };
 }
