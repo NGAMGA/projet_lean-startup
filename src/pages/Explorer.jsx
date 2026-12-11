@@ -48,12 +48,8 @@ export default function Explorer() {
         Bonjour {etat.prenom},
       </h1>
 
-      <p className="mb-4 mt-1 font-semibold text-muted">
-        Une petite aventure aujourd'hui ?
-      </p>
-
-      {/* Progression XP */}
-      <section className="mb-4 rounded-3xl border border-line bg-white p-4 shadow-card">
+      {/* Barre XP immédiatement sous Bonjour */}
+      <section className="mt-1 mb-4 rounded-3xl border border-line bg-white p-4 shadow-card">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
             <p className="font-extrabold text-brand">
@@ -91,6 +87,10 @@ export default function Explorer() {
           {etat.xp} XP cumulés
         </p>
       </section>
+
+      <p className="mb-4 mt-1 font-semibold text-muted">
+        Une petite aventure aujourd'hui ?
+      </p>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-3xl border-2 border-sun/70 bg-sun-soft p-4">

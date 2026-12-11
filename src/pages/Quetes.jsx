@@ -1,4 +1,5 @@
 
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -7,6 +8,7 @@ import {
   ChevronRight,
   Flame,
   Gift,
+  Lock,
   MapPin,
   Shield,
   Sparkles,
@@ -18,29 +20,43 @@ import { getQuetesHebdo } from "../data/quetes.js";
 import { Barre, Page, Titre } from "../components/ui.jsx";
 
 function CarteMission({ mission, active, onClick }) {
+  const verrouillee = !mission.debloquee;
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`w-full rounded-3xl border bg-white p-4 text-left shadow-card transition active:scale-[0.98] ${
-        active
-          ? "border-2 border-brand"
-          : "border-line"
+      disabled={verrouillee}
+      className={`w-full rounded-3xl border bg-white p-4 text-left shadow-card transition ${
+        verrouillee
+          ? "cursor-not-allowed border-line opacity-60"
+          : active
+            ? "border-2 border-brand"
+            : "border-line active:scale-[0.98]"
       }`}
     >
       <div className="flex items-center gap-3">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-soft text-3xl">
-          {mission.emoji}
+        <span
+          className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${
+            verrouillee ? "bg-gray-100 grayscale" : "bg-brand-soft"
+          }`}
+        >
+          {verrouillee ? "🔒" : mission.emoji}
         </span>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-extrabold uppercase tracking-wide text-muted">
-              Mission {mission.numero || "bonus"}
+              Mission {mission.numero}
             </p>
 
             {mission.faite ? (
-              <CheckCircle2 className="shrink-0 text-green-600" size={22} />
+              <CheckCircle2
+                className="shrink-0 text-green-600"
+                size={22}
+              />
+            ) : verrouillee ? (
+              <Lock className="shrink-0 text-muted" size={20} />
             ) : (
               <ChevronRight className="shrink-0 text-muted" size={22} />
             )}
@@ -53,12 +69,18 @@ function CarteMission({ mission, active, onClick }) {
       </div>
 
       <p className="mt-3 text-sm font-semibold text-muted">
-        {mission.description}
+        {verrouillee
+          ? "Termine la mission précédente pour débloquer ce défi."
+          : mission.description}
       </p>
 
       <div className="mt-4 flex items-center justify-between">
         <span className="text-xs font-extrabold text-brand">
-          {mission.faite ? "Mission terminée" : "Découvrir la mission"}
+          {mission.faite
+            ? "Mission terminée"
+            : verrouillee
+              ? "Mission verrouillée"
+              : "Découvrir la mission"}
         </span>
 
         <span className="text-xs font-bold text-muted">
@@ -103,7 +125,10 @@ function DetailMission({ mission, fermer }) {
         </div>
 
         {mission.faite && (
-          <CheckCircle2 className="shrink-0 text-green-600" size={25} />
+          <CheckCircle2
+            className="shrink-0 text-green-600"
+            size={25}
+          />
         )}
       </div>
 
@@ -149,21 +174,24 @@ function DetailMission({ mission, fermer }) {
 
       {mission.faite ? (
         <div className="mt-5 rounded-2xl bg-green-50 p-4 text-center">
-          <CheckCircle2 className="mx-auto mb-2 text-green-600" size={30} />
+          <CheckCircle2
+            className="mx-auto mb-2 text-green-600"
+            size={30}
+          />
 
           <p className="font-extrabold text-green-700">
             Mission accomplie !
           </p>
 
           <p className="mt-1 text-sm font-semibold text-green-700">
-            Bravo, tu as réussi ce défi.
+            Bravo ! Tu as gagné un booster.
           </p>
         </div>
       ) : (
         <>
           <div className="mt-5 flex items-center gap-2 text-sm font-bold text-muted">
             <Gift size={19} />
-            Une surprise peut t'attendre à la fin de ta mission.
+            Termine cette mission pour gagner un booster.
           </div>
 
           <Link
@@ -188,11 +216,16 @@ export default function Quetes() {
 
   const missions = infos.quetes;
 
-  const mystere = infos.mystere;
+  const missionSelectionnee = missions.find(
+    (mission) => mission.id === missionActive,
+  );
 
-  const missionSelectionnee =
-    missions.find((mission) => mission.id === missionActive) ||
-    (missionActive === "mystere" ? mystere : null);
+  const nombreMissions = missions.length;
+
+  const progressionGlobale =
+    nombreMissions > 0
+      ? (infos.nombreFaites / nombreMissions) * 100
+      : 0;
 
   return (
     <Page>
@@ -224,22 +257,24 @@ export default function Quetes() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Target size={21} className="text-brand" />
+
               <span className="font-extrabold text-brand">
                 Ton aventure
               </span>
             </div>
 
             <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-brand">
-              {infos.nombreFaites}/3 missions
+              {infos.nombreFaites}/4 missions
             </span>
           </div>
 
           <div className="mt-3">
-            <Barre pct={(infos.nombreFaites / 3) * 100} />
+            <Barre pct={progressionGlobale} />
           </div>
 
           <p className="mt-3 text-xs font-semibold text-muted">
-            Tu as toute la semaine pour accomplir tes missions. Les défis sont centrés sur tes achats dans les commerces partenaires.
+            Tu as toute la semaine pour accomplir tes quatre missions.
+            Termine-les dans l'ordre pour avancer dans ton aventure.
           </p>
         </div>
       </section>
@@ -261,7 +296,8 @@ export default function Quetes() {
         </div>
 
         <p className="mt-3 text-sm font-semibold text-brand-deep">
-          Termine au moins une mission principale chaque semaine pour continuer ta série.
+          Termine au moins une mission principale chaque semaine pour
+          continuer ta série.
         </p>
 
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-3">
@@ -269,24 +305,27 @@ export default function Quetes() {
 
           <div className="flex-1">
             <p className="font-extrabold text-brand">
-              {infos.boucliers} bouclier{infos.boucliers > 1 ? "s" : ""}
+              {infos.boucliers} bouclier
+              {infos.boucliers > 1 ? "s" : ""}
             </p>
 
             <p className="text-xs font-semibold text-muted">
-              Un bouclier peut protéger ta série si tu manques une semaine. Il se gagne aléatoirement dans un booster.
+              Un bouclier peut protéger ta série si tu manques une
+              semaine. Il se gagne aléatoirement dans un booster.
             </p>
           </div>
         </div>
       </section>
 
-      {/* MISSIONS PRINCIPALES */}
+      {/* LES 4 MISSIONS */}
       <div className="mb-3 mt-7">
         <h2 className="font-display text-xl font-extrabold text-brand">
           Les missions de la semaine
         </h2>
 
         <p className="mt-1 text-sm font-semibold text-muted">
-          Choisis une mission pour découvrir ce que tu dois accomplir.
+          Chaque mission terminée te rapporte un booster. Avance étape
+          par étape !
         </p>
       </div>
 
@@ -305,45 +344,8 @@ export default function Quetes() {
         ))}
       </div>
 
-      {/* MISSION MYSTÈRE */}
-      <div className="mb-3 mt-7">
-        <h2 className="font-display text-xl font-extrabold text-brand">
-          Une surprise se prépare...
-        </h2>
-      </div>
-
-      {mystere.disponible ? (
-        <CarteMission
-          mission={mystere}
-          active={missionActive === "mystere"}
-          onClick={() =>
-            setMissionActive(
-              missionActive === "mystere" ? null : "mystere",
-            )
-          }
-        />
-      ) : (
-        <section className="rounded-3xl border-2 border-dashed border-brand/30 bg-white p-4">
-          <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sun-soft text-2xl">
-              🔒
-            </span>
-
-            <div className="flex-1">
-              <p className="font-display font-extrabold text-brand">
-                Mission mystère
-              </p>
-
-              <p className="mt-1 text-sm font-semibold text-muted">
-                Une nouvelle mission sera dévoilée mercredi.
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* DÉTAIL DE LA MISSION SÉLECTIONNÉE */}
-      {missionSelectionnee && (
+      {missionSelectionnee && missionSelectionnee.debloquee && (
         <DetailMission
           mission={missionSelectionnee}
           fermer={() => setMissionActive(null)}
@@ -362,7 +364,8 @@ export default function Quetes() {
               </p>
 
               <p className="text-sm font-semibold text-muted">
-                Tu en possèdes {etat.boosters}. Ouvre-les pour découvrir tes surprises.
+                Tu en possèdes {etat.boosters}. Ouvre-les pour découvrir
+                tes surprises.
               </p>
             </div>
           </div>
@@ -378,7 +381,8 @@ export default function Quetes() {
       )}
 
       <p className="mt-6 text-center text-xs font-semibold text-muted">
-        Les missions non terminées expirent à la fin de la semaine. Tes XP et tes récompenses déjà obtenus restent acquis.
+        Les missions non terminées expirent à la fin de la semaine.
+        Tes XP et tes récompenses déjà obtenus restent acquis.
       </p>
     </Page>
   );

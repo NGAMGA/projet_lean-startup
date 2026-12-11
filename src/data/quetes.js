@@ -1,5 +1,4 @@
 
-
 import { ajouterXP as ajouterXPGamification } from "./gamification.js";
 import { trouverCommerce } from "./commerces.js";
 
@@ -8,7 +7,7 @@ const AVENTURES = [
     titre: "Le mystère des boutiques",
     emoji: "🗝️",
     introduction:
-      "Une mystérieuse aventure commence à Rennes. Trois missions t'attendent pour découvrir les pépites cachées des commerces locaux.",
+      "Une mystérieuse aventure commence à Rennes. Quatre missions t'attendent pour découvrir les pépites cachées des commerces locaux.",
   },
   {
     titre: "La chasse aux pépites locales",
@@ -54,7 +53,6 @@ function aventureActuelle(semaine) {
 }
 
 // Les bonus XP utilisent le même système que les achats.
-// Ils peuvent donc déclencher les récompenses de passage de niveau.
 export function ajouterXP(etat, xp) {
   return ajouterXPGamification(etat, xp);
 }
@@ -64,8 +62,7 @@ export function getQuetesHebdo(etat) {
   const historique = etat.historique || [];
 
   const achats = historique.filter(
-    (achat) =>
-      semaineActuelle(new Date(achat.date)) === semaine,
+    (achat) => semaineActuelle(new Date(achat.date)) === semaine,
   );
 
   const commercesAchetes = new Set(
@@ -92,24 +89,33 @@ export function getQuetesHebdo(etat) {
     (achat) => !commercesDejaConnus.has(achat.shopId),
   );
 
-  const serie = etat.serieQuetes?.nombre || 0;
+  const nouvelleBoutique = new Set(
+    achatsNouveaux.map((achat) => achat.shopId),
+  );
 
-  const quetes = [
+  const ancienneSemaine = etat.quetesHebdo?.semaine;
+
+  const missionsDejaValidees =
+    ancienneSemaine === semaine
+      ? etat.quetesHebdo?.validees || []
+      : [];
+
+  const missions = [
     {
       id: "achat",
       numero: "01",
       titre: "Le premier indice",
       emoji: "🗝️",
       description:
-        "Trouve une boutique partenaire et effectue ton premier achat de la semaine.",
+        "Effectue ton premier achat de la semaine dans un commerce partenaire.",
       instructions: [
         "Découvre les commerces partenaires de Roka.",
-        "Choisis une boutique locale.",
-        "Effectue un achat.",
+        "Choisis librement une boutique.",
+        "Effectue un achat pour terminer cette mission.",
       ],
       progression: Math.min(achats.length, 1),
       objectif: 1,
-      faite: achats.length >= 1,
+      condition: achats.length >= 1,
     },
     {
       id: "categories",
@@ -117,15 +123,15 @@ export function getQuetesHebdo(etat) {
       titre: "Deux univers, une ville",
       emoji: "🧭",
       description:
-        "Découvre deux univers commerciaux différents grâce à tes achats.",
+        "Effectue des achats dans deux catégories de commerces différentes.",
       instructions: [
         "Choisis une première catégorie de commerce.",
-        "Effectue un achat dans une boutique de cette catégorie.",
+        "Effectue un achat.",
         "Découvre une autre catégorie et effectue un nouvel achat.",
       ],
       progression: Math.min(familles.size, 2),
       objectif: 2,
-      faite: familles.size >= 2,
+      condition: familles.size >= 2,
     },
     {
       id: "boutiques",
@@ -133,60 +139,71 @@ export function getQuetesHebdo(etat) {
       titre: "Le grand tour",
       emoji: "🏘️",
       description:
-        "Pars à la découverte de trois commerces partenaires différents.",
+        "Effectue des achats dans trois commerces partenaires différents.",
       instructions: [
         "Choisis un premier commerce partenaire.",
         "Découvre deux autres commerces différents.",
-        "Effectue un achat dans chacun d'eux.",
+        "Effectue un achat dans chacun des trois commerces.",
       ],
       progression: Math.min(commercesAchetes.size, 3),
       objectif: 3,
-      faite: commercesAchetes.size >= 3,
+      condition: commercesAchetes.size >= 3,
+    },
+    {
+      id: "nouvelle-boutique",
+      numero: "04",
+      titre: "Une nouvelle découverte",
+      emoji: "✨",
+      description:
+        "Effectue un achat dans un commerce que tu n'avais encore jamais visité.",
+      instructions: [
+        "Trouve un commerce partenaire que tu n'as jamais visité.",
+        "Découvre ses produits ou ses services.",
+        "Effectue un achat dans ce commerce.",
+      ],
+      progression: Math.min(nouvelleBoutique.size, 1),
+      objectif: 1,
+      condition: nouvelleBoutique.size >= 1,
     },
   ];
 
-  const mystereDisponible = new Date().getDay() >= 3;
+  // Déblocage des missions dans l'ordre.
+  let missionPrecedenteTerminee = true;
 
-  // La quête mystère ne peut être accomplie qu'à partir du mercredi.
-  const debutMystere = new Date(`${semaine}T00:00:00`);
-  debutMystere.setDate(debutMystere.getDate() + 2);
+  const quetes = missions.map((mission) => {
+    const dejaValidee = missionsDejaValidees.includes(mission.id);
+    const debloquee = missionPrecedenteTerminee;
 
-  const achatsPourMystere = achatsNouveaux.filter(
-    (achat) => new Date(achat.date).getTime() >= debutMystere.getTime(),
-  );
+    const faite =
+      dejaValidee || (debloquee && mission.condition);
 
-  const mystere = {
-    id: "mystere",
-    titre: "Le détour inattendu",
-    emoji: "🎁",
-    description:
-      "Une nouvelle découverte t'attend. Achète dans un commerce que tu n'avais encore jamais visité.",
-    instructions: [
-      "Trouve un commerce partenaire que tu n'as jamais visité.",
-      "Découvre ce qu'il propose.",
-      "Effectue un achat dans ce commerce.",
-    ],
-    progression: Math.min(achatsPourMystere.length, 1),
-    objectif: 1,
-    faite: achatsPourMystere.length > 0,
-    disponible: mystereDisponible,
-  };
+    if (!faite) {
+      missionPrecedenteTerminee = false;
+    }
+
+    return {
+      ...mission,
+      debloquee,
+      faite,
+      progression: faite
+        ? mission.objectif
+        : debloquee
+          ? mission.progression
+          : 0,
+    };
+  });
 
   const nombreFaites = quetes.filter((q) => q.faite).length;
-
-  const nombreMissionsTerminees =
-    nombreFaites + (mystere.disponible && mystere.faite ? 1 : 0);
 
   return {
     semaine,
     aventure: aventureActuelle(semaine),
-    serie,
+    serie: etat.serieQuetes?.nombre || 0,
     boucliers: etat.boucliers || 0,
     achats,
     nombreFaites,
-    nombreMissionsTerminees,
+    nombreMissionsTerminees: nombreFaites,
     quetes,
-    mystere,
   };
 }
 
@@ -244,7 +261,7 @@ export function majQuetesHebdo(etat) {
     };
   }
 
-  // Une seule quête principale accomplie suffit à valider la semaine.
+  // Une mission principale terminée suffit à prolonger la série.
   const auMoinsUneQuete = infos.quetes.some((q) => q.faite);
 
   const bonusSerie =
@@ -263,13 +280,9 @@ export function majQuetesHebdo(etat) {
   }
 
   // On mémorise chaque mission terminée une seule fois.
-  const missionsTerminees = [
-    ...infos.quetes.filter((q) => q.faite).map((q) => q.id),
-  ];
-
-  if (infos.mystere.disponible && infos.mystere.faite) {
-    missionsTerminees.push("mystere");
-  }
+  const missionsTerminees = infos.quetes
+    .filter((q) => q.faite)
+    .map((q) => q.id);
 
   const validees = [
     ...new Set([
@@ -308,3 +321,5 @@ export function majQuetesHebdo(etat) {
 export function validerParrainageDemo(etat) {
   return etat;
 }
+
+
