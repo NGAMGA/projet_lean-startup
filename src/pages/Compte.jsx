@@ -6,6 +6,7 @@ import {
   badgesDe,
 } from "../data/gamification.js";
 import { LigneLien, Page } from "../components/ui.jsx";
+import { fmtSolde } from "../utils.js";
 
 function Stat({ valeur, label }) {
   return (
@@ -17,15 +18,16 @@ function Stat({ valeur, label }) {
 }
 
 export default function Compte() {
-  const { etat, reinitialiser, donnerBooster } = useStore();
+  const { etat, reinitialiser } = useStore();
 
   const badges = badgesDe(etat);
+
   const decouvertes = Object.values(etat.visites).filter(
-    (v) => v > 0
+    (v) => v > 0,
   ).length;
 
   const finis = PARCOURS.filter((p) =>
-    avancementParcours(p, etat.visites).termine
+    avancementParcours(p, etat.visites).termine,
   ).length;
 
   const enCours = PARCOURS.length - finis;
@@ -62,19 +64,24 @@ export default function Compte() {
         </p>
 
         <p className="mt-2 text-sm font-semibold leading-relaxed text-muted">
-          Accumule des XP en réalisant des achats, des quêtes et des parcours.
-          Ta progression te permet également de débloquer des boosters.
+          Accumule des XP grâce à tes achats, tes quêtes et tes parcours.
+          Termine les trois missions principales de la semaine pour obtenir un booster surprise.
+        </p>
+      </section>
+
+      <section className="mt-4 rounded-3xl border border-line bg-white p-4 shadow-card">
+        <p className="text-sm font-bold text-muted">
+          Mon cashback disponible
+        </p>
+        <p className="mt-1 font-display text-3xl font-extrabold text-brand">
+          {fmtSolde(etat.solde || 0)}
         </p>
       </section>
 
       <div className="mt-4 grid grid-cols-3 gap-3">
         <Stat
           valeur={decouvertes}
-          label={
-            decouvertes > 1
-              ? "boutiques découvertes"
-              : "boutique découverte"
-          }
+          label={decouvertes > 1 ? "boutiques découvertes" : "boutique découverte"}
         />
 
         <Stat
@@ -130,22 +137,16 @@ export default function Compte() {
       </h2>
 
       <button
-        onClick={donnerBooster}
-        className="w-full rounded-full border-2 border-dashed border-sun-dark/50 bg-sun-soft py-3 text-sm font-extrabold text-brand-deep"
-      >
-        🎁 Recevoir un booster (test)
-      </button>
-
-      <button
         onClick={() => {
           if (window.confirm("Remettre le profil de démo à zéro ?")) {
             reinitialiser();
           }
         }}
-        className="mt-3 w-full rounded-full border-2 border-dashed border-line py-3 text-sm font-extrabold text-muted"
+        className="w-full rounded-full border-2 border-dashed border-line py-3 text-sm font-extrabold text-muted"
       >
         Réinitialiser la démo
       </button>
     </Page>
   );
 }
+

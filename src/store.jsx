@@ -16,8 +16,21 @@ const CLE = "roka-demo-v1";
 const COMMERCE_TEST = "atelier-septentrion";
 
 function completerEtat(etat) {
+  const mouvementsExistants = Array.isArray(etat.mouvementsSolde)
+    ? etat.mouvementsSolde
+    : (etat.historique || [])
+        .filter((achat) => Number(achat.cashback) > 0)
+        .map((achat) => ({
+          id: `ancien-achat-${achat.id}`,
+          type: "achat",
+          libelle: "Cashback sur achat",
+          montant: Number(achat.cashback),
+          date: achat.date,
+        }));
+
   return {
     ...etat,
+    mouvementsSolde: mouvementsExistants,
     boucliers: Math.min(1, Math.max(0, Number(etat.boucliers) || 0)),
     serieQuetes: etat.serieQuetes || {
       nombre: 0,
@@ -38,7 +51,8 @@ function charger() {
       const e = JSON.parse(brut);
 
       if (e && e.version === 3) {
-        return completerEtat(majQuetesHebdo(completerEtat(e)));
+        const etatComplet = completerEtat(e);
+        return completerEtat(majQuetesHebdo(etatComplet));
       }
     }
   } catch {
@@ -239,12 +253,6 @@ export function StoreProvider({ children }) {
       return r;
     },
 
-    donnerBooster: () =>
-      setEtat((ancien) => ({
-        ...ancien,
-        boosters: ancien.boosters + 1,
-      })),
-
     reinitialiser: () =>
       setEtat(completerEtat(etatInitial())),
   };
@@ -256,3 +264,4 @@ export function StoreProvider({ children }) {
 export function useStore() {
   return useContext(Ctx);
 }
+

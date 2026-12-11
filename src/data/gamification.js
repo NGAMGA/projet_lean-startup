@@ -6,7 +6,7 @@
   - Cashback de 5 % sur les achats.
   - Les points de fidélité dépendent du montant dépensé.
   - Un achat dans un autre commerce le même jour double les points.
-  - Les boosters sont attribués lors des passages de progression.
+  - Les boosters sont attribués toutes les deux missions terminées.
   - Les niveaux restent internes : ils ne sont pas affichés à l'utilisateur.
 */
 
@@ -24,17 +24,19 @@ export const REGLES = {
 
 export const NIVEAUX = [
   { niveau: 1, nom: "Curieuse", xpRequis: 0, gain: {} },
-  { niveau: 2, nom: "Flâneuse", xpRequis: 250, gain: { boosters: 1 } },
-  { niveau: 3, nom: "Exploratrice", xpRequis: 500, gain: { boosters: 1 } },
-  { niveau: 4, nom: "Guide du quartier", xpRequis: 750, gain: { boosters: 1 } },
-  { niveau: 5, nom: "Ambassadrice", xpRequis: 1250, gain: { boosters: 1 } },
+  { niveau: 2, nom: "Flâneuse", xpRequis: 250, gain: {} },
+  { niveau: 3, nom: "Exploratrice", xpRequis: 500, gain: {} },
+  { niveau: 4, nom: "Guide du quartier", xpRequis: 750, gain: {} },
+  { niveau: 5, nom: "Ambassadrice", xpRequis: 1250, gain: {} },
 ];
 
 export function niveauActuel(xp) {
   let courant = NIVEAUX[0];
+
   for (const n of NIVEAUX) {
     if (xp >= n.xpRequis) courant = n;
   }
+
   return courant;
 }
 
@@ -44,7 +46,9 @@ export function niveauSuivant(xp) {
 
 export function progression(xp) {
   const suivant = niveauSuivant(xp);
+
   if (!suivant) return 100;
+
   return Math.min(100, Math.round((xp / suivant.xpRequis) * 100));
 }
 
@@ -57,7 +61,12 @@ export const PARCOURS = [
     description: "Pousse les portes du cœur de Rennes.",
     emoji: "🏛️",
     badge: "Gardien du centre",
-    etapes: ["librairie-saint-germain", "its-only", "la-bijouterie-ethique", "olives-et-saveurs"],
+    etapes: [
+      "librairie-saint-germain",
+      "its-only",
+      "la-bijouterie-ethique",
+      "olives-et-saveurs",
+    ],
   },
   {
     id: "livres",
@@ -65,7 +74,12 @@ export const PARCOURS = [
     description: "Quatre librairies indépendantes à explorer.",
     emoji: "📚",
     badge: "Rat de bibliothèque",
-    etapes: ["librairie-le-failler", "la-courte-echelle", "librairie-saint-germain", "librairie-greenwich"],
+    etapes: [
+      "librairie-le-failler",
+      "la-courte-echelle",
+      "librairie-saint-germain",
+      "librairie-greenwich",
+    ],
   },
   {
     id: "trouvailles",
@@ -73,7 +87,12 @@ export const PARCOURS = [
     description: "Mode, bijoux et vinyles : les pépites de Rennes.",
     emoji: "🛍️",
     badge: "Chineuse",
-    etapes: ["beau-jour", "antoine-et-colette", "atelier-septentrion", "groove-rennes"],
+    etapes: [
+      "beau-jour",
+      "antoine-et-colette",
+      "atelier-septentrion",
+      "groove-rennes",
+    ],
   },
   {
     id: "gourmand",
@@ -81,7 +100,11 @@ export const PARCOURS = [
     description: "Les épiceries fines à goûter.",
     emoji: "🧺",
     badge: "Fin gourmet",
-    etapes: ["olives-et-saveurs", "delizioso", "les-sucres-sales"],
+    etapes: [
+      "olives-et-saveurs",
+      "delizioso",
+      "les-sucres-sales",
+    ],
   },
 ];
 
@@ -100,9 +123,15 @@ export function avancementParcours(parcours, visites) {
 
 export function queteDuMoment(visites) {
   const enCours = PARCOURS
-    .map((p) => ({ parcours: p, av: avancementParcours(p, visites) }))
+    .map((p) => ({
+      parcours: p,
+      av: avancementParcours(p, visites),
+    }))
     .filter((x) => !x.av.termine)
-    .sort((a, b) => b.av.faites / b.av.total - a.av.faites / a.av.total);
+    .sort(
+      (a, b) =>
+        b.av.faites / b.av.total - a.av.faites / a.av.total,
+    );
 
   return enCours[0] || null;
 }
@@ -113,21 +142,37 @@ export function badgesDe(etat) {
   const badges = [];
 
   if (Object.values(etat.visites).some((v) => v > 0)) {
-    badges.push({ id: "premier-pas", nom: "Premier pas", emoji: "👣" });
+    badges.push({
+      id: "premier-pas",
+      nom: "Premier pas",
+      emoji: "👣",
+    });
   }
 
   if (etat.xp >= NIVEAUX[2].xpRequis) {
-    badges.push({ id: "exploratrice", nom: "Exploratrice", emoji: "🧭" });
+    badges.push({
+      id: "exploratrice",
+      nom: "Exploratrice",
+      emoji: "🧭",
+    });
   }
 
   for (const p of PARCOURS) {
     if (avancementParcours(p, etat.visites).termine) {
-      badges.push({ id: p.id, nom: p.badge, emoji: p.emoji });
+      badges.push({
+        id: p.id,
+        nom: p.badge,
+        emoji: p.emoji,
+      });
     }
   }
 
   if (etat.xp >= NIVEAUX[3].xpRequis) {
-    badges.push({ id: "guide", nom: "Guide du quartier", emoji: "🗺️" });
+    badges.push({
+      id: "guide",
+      nom: "Guide du quartier",
+      emoji: "🗺️",
+    });
   }
 
   return badges;
@@ -163,7 +208,10 @@ export function etatInitial() {
     boucliers: 0,
     visites: {},
     historique: [],
-    combo: { date: jourISO(), shops: [] },
+    combo: {
+      date: jourISO(),
+      shops: [],
+    },
     niveauxAtteints: [1],
     serieQuetes: {
       nombre: 0,
@@ -188,11 +236,15 @@ function appliquerGains(
     xp: (etat.xp || 0) + xp,
     boosters: (etat.boosters || 0) + boosters,
     // Un seul bouclier peut être conservé à la fois.
-    boucliers: Math.min(1, (etat.boucliers || 0) + boucliers),
+    boucliers: Math.min(
+      1,
+      (etat.boucliers || 0) + boucliers,
+    ),
   };
 
   const niveauxGagnes = [];
 
+  // Les niveaux progressent, mais ne distribuent plus de boosters.
   for (const n of NIVEAUX) {
     if (
       s.xp >= n.xpRequis &&
@@ -200,15 +252,20 @@ function appliquerGains(
     ) {
       s = {
         ...s,
-        niveauxAtteints: [...(s.niveauxAtteints || [1]), n.niveau],
-        boosters: s.boosters + (n.gain.boosters || 0),
+        niveauxAtteints: [
+          ...(s.niveauxAtteints || [1]),
+          n.niveau,
+        ],
       };
 
       niveauxGagnes.push(n);
     }
   }
 
-  return { etat: s, niveauxGagnes };
+  return {
+    etat: s,
+    niveauxGagnes,
+  };
 }
 
 /* ---------- Achat ---------- */
@@ -218,12 +275,21 @@ export function appliquerAchat(etat, shopId, montant) {
   const montantOk = arrondi2(Math.max(0, montant));
   const aujourdhui = comboDuJour(etat);
   const combo = comboActif(etat, shopId);
-  const multiplicateur = combo ? REGLES.comboMultiplicateur : 1;
+  const multiplicateur = combo
+    ? REGLES.comboMultiplicateur
+    : 1;
+
   const nouvelleBoutique = !((etat.visites[shopId] || 0) > 0);
 
-  const cashbackEuros = arrondi2((montantOk * REGLES.cashbackPct) / 100);
+  const cashbackEuros = arrondi2(
+    (montantOk * REGLES.cashbackPct) / 100,
+  );
 
-  const pointsBase = Math.max(1, Math.round(montantOk * REGLES.pointsParEuro));
+  const pointsBase = Math.max(
+    1,
+    Math.round(montantOk * REGLES.pointsParEuro),
+  );
+
   const points = pointsBase * multiplicateur;
   const xpAchat = REGLES.xpParAchat;
 
@@ -238,7 +304,9 @@ export function appliquerAchat(etat, shopId, montant) {
       avancementParcours(p, visites).termine,
   );
 
-  const bonusParcours = parcoursTermines.length * REGLES.bonusParcours;
+  const bonusParcours =
+    parcoursTermines.length * REGLES.bonusParcours;
+
   const xpTotal = xpAchat + bonusParcours;
   const liensTotal = points + bonusParcours;
 
@@ -261,7 +329,10 @@ export function appliquerAchat(etat, shopId, montant) {
   const base = {
     ...etat,
     visites,
-    combo: { date: jourISO(), shops: shopsAujourdhui },
+    combo: {
+      date: jourISO(),
+      shops: shopsAujourdhui,
+    },
     historique: [entree, ...etat.historique],
   };
 
@@ -365,9 +436,11 @@ export const LOOT = [
 export function ouvrirBooster(etat) {
   if (etat.boosters < 1) return null;
 
-  // Si le joueur possède déjà un bouclier, il ne peut pas en gagner un deuxième.
+  // Si le joueur possède déjà un bouclier,
+  // il ne peut pas en gagner un deuxième.
   const recompensesDisponibles = LOOT.filter(
-    (loot) => !(loot.gain.boucliers && (etat.boucliers || 0) >= 1),
+    (loot) =>
+      !(loot.gain.boucliers && (etat.boucliers || 0) >= 1),
   );
 
   const total = recompensesDisponibles.reduce(
@@ -388,10 +461,16 @@ export function ouvrirBooster(etat) {
   }
 
   const { etat: apres, niveauxGagnes } = appliquerGains(
-    { ...etat, boosters: etat.boosters - 1 },
+    {
+      ...etat,
+      boosters: etat.boosters - 1,
+    },
     loot.gain,
   );
 
-  return { etat: apres, loot, niveauxGagnes };
+  return {
+    etat: apres,
+    loot,
+    niveauxGagnes,
+  };
 }
-

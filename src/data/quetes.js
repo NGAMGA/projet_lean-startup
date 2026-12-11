@@ -61,6 +61,7 @@ export function ajouterXP(etat, xp) {
     niveauxAtteints: etat.niveauxAtteints || [1],
   };
 
+  // Les niveaux restent internes et ne donnent plus de boosters.
   for (const niveau of NIVEAUX) {
     if (
       resultat.xp >= niveau.xpRequis &&
@@ -72,8 +73,6 @@ export function ajouterXP(etat, xp) {
           ...resultat.niveauxAtteints,
           niveau.niveau,
         ],
-        boosters:
-          resultat.boosters + (niveau.gain?.boosters || 0),
       };
     }
   }
@@ -83,7 +82,6 @@ export function ajouterXP(etat, xp) {
 
 export function getQuetesHebdo(etat) {
   const semaine = semaineActuelle();
-
   const historique = etat.historique || [];
 
   const achats = historique.filter(
@@ -170,6 +168,14 @@ export function getQuetesHebdo(etat) {
 
   const mystereDisponible = new Date().getDay() >= 3;
 
+  // La quête mystère ne peut être accomplie qu'à partir du mercredi.
+  const debutMystere = new Date(`${semaine}T00:00:00`);
+  debutMystere.setDate(debutMystere.getDate() + 2);
+
+  const achatsPourMystere = achatsNouveaux.filter(
+    (achat) => new Date(achat.date).getTime() >= debutMystere.getTime(),
+  );
+
   const mystere = {
     id: "mystere",
     titre: "Le détour inattendu",
@@ -181,11 +187,16 @@ export function getQuetesHebdo(etat) {
       "Découvre ce qu'il propose.",
       "Effectue un achat dans ce commerce.",
     ],
-    progression: Math.min(achatsNouveaux.length, 1),
+    progression: Math.min(achatsPourMystere.length, 1),
     objectif: 1,
-    faite: achatsNouveaux.length > 0,
+    faite: achatsPourMystere.length > 0,
     disponible: mystereDisponible,
   };
+
+  const nombreFaites = quetes.filter((q) => q.faite).length;
+
+  const nombreMissionsTerminees =
+    nombreFaites + (mystere.disponible && mystere.faite ? 1 : 0);
 
   return {
     semaine,
@@ -193,7 +204,8 @@ export function getQuetesHebdo(etat) {
     serie,
     boucliers: etat.boucliers || 0,
     achats,
-    nombreFaites: quetes.filter((q) => q.faite).length,
+    nombreFaites,
+    nombreMissionsTerminees,
     quetes,
     mystere,
   };
@@ -212,6 +224,7 @@ export function majQuetesHebdo(etat) {
           semaine,
           validees: [],
           bonusSerie: false,
+          boostersAttribues: 0,
         };
 
   let serie = etat.serieQuetes || {
@@ -270,18 +283,44 @@ export function majQuetesHebdo(etat) {
     };
   }
 
-  const validees = infos.quetes
-    .filter((q) => q.faite)
-    .map((q) => q.id);
+  // On mémorise chaque mission terminée une seule fois.
+  const missionsTerminees = [
+    ...infos.quetes.filter((q) => q.faite).map((q) => q.id),
+  ];
+
+  if (infos.mystere.disponible && infos.mystere.faite) {
+    missionsTerminees.push("mystere");
+  }
+
+  const validees = [
+    ...new Set([
+      ...(ancienEtat.validees || []),
+      ...missionsTerminees,
+    ]),
+  ];
+
+  // Un booster est attribué pour chaque paire de missions terminées.
+  const nombreBoostersDus = Math.floor(validees.length / 2);
+  const boostersDejaAttribues = ancienEtat.boostersAttribues || 0;
+
+  const nouveauxBoosters = Math.max(
+    0,
+    nombreBoostersDus - boostersDejaAttribues,
+  );
 
   return {
     ...etat,
+    boosters: (etat.boosters || 0) + nouveauxBoosters,
     boucliers,
     serieQuetes: serie,
     quetesHebdo: {
       semaine,
-      validees: [...new Set([...ancienEtat.validees, ...validees])],
+      validees,
       bonusSerie: ancienEtat.bonusSerie || bonusSerie,
+      boostersAttribues: Math.max(
+        boostersDejaAttribues,
+        nombreBoostersDus,
+      ),
     },
   };
 }
@@ -290,5 +329,6 @@ export function majQuetesHebdo(etat) {
 export function validerParrainageDemo(etat) {
   return etat;
 }
+
 
 

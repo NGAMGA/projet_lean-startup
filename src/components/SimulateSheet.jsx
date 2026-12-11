@@ -1,9 +1,7 @@
 
-
 import { useMemo, useState } from "react";
 import {
   CheckCircle2,
-  PartyPopper,
   Trophy,
   X,
   Zap,
@@ -293,18 +291,6 @@ function Resultat({ recap, fermer }) {
             Parcours « {p.nom} » terminé ! +
             {recap.bonusParcours / recap.parcoursTermines.length} points
             et le badge {p.badge}.
-          </p>
-        </div>
-      ))}
-
-      {recap.niveauxGagnes.map((n) => (
-        <div
-          key={n.niveau}
-          className="anim-pop mt-3 flex items-center gap-3 rounded-3xl grad-sun p-4 text-left"
-        >
-          <PartyPopper className="shrink-0 text-brand-deep" />
-          <p className="text-sm font-extrabold text-brand-deep">
-            Niveau {n.niveau} : {n.nom} ! Un booster surprise t'attend.
           </p>
         </div>
       ))}
