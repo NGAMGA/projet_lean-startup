@@ -7,6 +7,7 @@ import {
   Sparkles,
   Store,
   Clock,
+  Shield,
 } from "lucide-react";
 import { useStore } from "../store.jsx";
 import { getQuetesHebdo } from "../data/quetes.js";
@@ -38,7 +39,11 @@ function CarteQuete({ quete }) {
             <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-extrabold text-brand">
               +{quete.recompense} XP
             </span>
-            <span className={`text-xs font-extrabold ${quete.faite ? "text-green-700" : "text-muted"}`}>
+            <span
+              className={`text-xs font-extrabold ${
+                quete.faite ? "text-green-700" : "text-muted"
+              }`}
+            >
               {quete.faite ? "Terminée" : "À accomplir"}
             </span>
           </div>
@@ -76,6 +81,8 @@ export default function Quetes() {
     (a) => a.shopId === "atelier-septentrion",
   );
 
+  const boucliers = etat.boucliers || 0;
+
   return (
     <Page>
       <Titre sous="Relève des défis, gagne des XP et fais grandir ta série.">
@@ -96,13 +103,25 @@ export default function Quetes() {
         </div>
 
         <p className="mt-3 text-sm font-semibold text-brand-pale/80">
-          Termine au moins une quête chaque semaine pour conserver ta série.
+          Termine au moins une quête principale chaque semaine pour conserver ta série.
         </p>
+
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/15 p-3">
+          <Shield size={25} className="shrink-0 text-sun" />
+          <div className="flex-1">
+            <p className="font-extrabold">
+              {boucliers} {boucliers > 1 ? "boucliers disponibles" : "bouclier disponible"}
+            </p>
+            <p className="text-xs font-semibold text-brand-pale/80">
+              Un bouclier protège ta série si tu manques une semaine. Il est rare et se gagne dans les boosters.
+            </p>
+          </div>
+        </div>
       </section>
 
       <div className="mb-3 mt-7 flex items-center justify-between">
         <h2 className="font-display text-xl font-extrabold text-brand">
-          Cette semaine
+          L'aventure de la semaine
         </h2>
         <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-extrabold text-brand">
           {nombreFaites}/3

@@ -1,4 +1,5 @@
 
+
 import { createContext, useContext, useEffect, useState } from "react";
 import {
   appliquerAchat,
@@ -17,6 +18,12 @@ const COMMERCE_TEST = "atelier-septentrion";
 function completerEtat(etat) {
   return {
     ...etat,
+    boucliers: Math.min(1, Math.max(0, Number(etat.boucliers) || 0)),
+    serieQuetes: etat.serieQuetes || {
+      nombre: 0,
+      derniereSemaine: null,
+      semaineVerifiee: null,
+    },
     achatsEnAttente: etat.achatsEnAttente || [],
     campagneCommercant: etat.campagneCommercant || null,
     participationCampagne: etat.participationCampagne || null,
@@ -31,7 +38,7 @@ function charger() {
       const e = JSON.parse(brut);
 
       if (e && e.version === 3) {
-        return completerEtat(majQuetesHebdo(e));
+        return completerEtat(majQuetesHebdo(completerEtat(e)));
       }
     }
   } catch {
@@ -72,7 +79,6 @@ export function StoreProvider({ children }) {
     fermerSimulation: () =>
       setSimulation({ ouverte: false, shopId: null }),
 
-    // Achat classique : récompenses immédiatement simulées.
     acheter: (shopId, montant) => {
       const r = appliquerAchat(etat, shopId, montant);
       const nouvelEtat = majQuetesHebdo(r.etat);
@@ -81,7 +87,6 @@ export function StoreProvider({ children }) {
       return r.recap;
     },
 
-    // Achat chez Atelier Septentrion : demande de validation.
     demanderValidationAchat: (shopId, montant) => {
       const demande = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -103,13 +108,11 @@ export function StoreProvider({ children }) {
       return demande.id;
     },
 
-    // Le commerçant valide une demande.
     validerAchatEnAttente: (demandeId) => {
       const demande = (etat.achatsEnAttente || []).find(
         (a) => a.id === demandeId,
       );
 
-      // Une demande déjà validée ne peut pas être récompensée deux fois.
       if (!demande) return null;
 
       const r = appliquerAchat(
@@ -137,14 +140,10 @@ export function StoreProvider({ children }) {
       ) {
         const achatsValides = participation.achatsValides + 1;
         const objectifAtteint = achatsValides >= campagne.objectif;
-
         const recompenseRecue =
           participation.recompenseRecue || objectifAtteint;
 
-        if (
-          objectifAtteint &&
-          !participation.recompenseRecue
-        ) {
+        if (objectifAtteint && !participation.recompenseRecue) {
           bonusQuete = campagne.recompenseXP;
         }
 
@@ -158,7 +157,6 @@ export function StoreProvider({ children }) {
           },
         };
 
-        // Utilise le calcul existant des niveaux et des boosters.
         if (bonusQuete > 0) {
           nouvelEtat = ajouterXP(nouvelEtat, bonusQuete);
         }
@@ -172,7 +170,6 @@ export function StoreProvider({ children }) {
       };
     },
 
-    // Le client rejoint la quête publiée.
     rejoindreCampagne: () => {
       const campagne = etat.campagneCommercant;
 
@@ -196,7 +193,6 @@ export function StoreProvider({ children }) {
       }));
     },
 
-    // Le commerçant publie une nouvelle quête.
     creerCampagne: ({ titre, description, objectif, recompenseXP }) => {
       const campagne = {
         id: `campagne-${Date.now()}`,

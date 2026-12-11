@@ -1,4 +1,5 @@
 
+
 import { NIVEAUX } from "./gamification.js";
 import { trouverCommerce } from "./commerces.js";
 
@@ -30,6 +31,7 @@ export function ajouterXP(etat, xp) {
     ...etat,
     xp: (etat.xp || 0) + xp,
     boosters: etat.boosters || 0,
+    boucliers: etat.boucliers || 0,
     niveauxAtteints: etat.niveauxAtteints || [1],
   };
 
@@ -68,6 +70,7 @@ export function getQuetesHebdo(etat) {
     semaine,
     achats,
     serie: etat.serieQuetes?.nombre || 0,
+    boucliers: etat.boucliers || 0,
     quetes: [
       {
         id: "achat",
@@ -117,8 +120,46 @@ export function majQuetesHebdo(etat) {
   let resultat = { ...etat };
   let xpGagnes = 0;
 
-  const nouvellesValidations = infos.quetes
-    .filter((quete) => quete.faite && !ancienEtat.validees.includes(quete.id));
+  // Vérification du passage à une nouvelle semaine.
+  const serie = etat.serieQuetes || {
+    nombre: 0,
+    derniereSemaine: null,
+    semaineVerifiee: null,
+  };
+
+  let nouvelleSerie = { ...serie };
+  let boucliers = etat.boucliers || 0;
+
+  if (serie.semaineVerifiee !== semaine) {
+    const derniereSemaineAttendue = semainePrecedente(semaine);
+
+    if (
+      serie.derniereSemaine &&
+      serie.derniereSemaine !== derniereSemaineAttendue
+    ) {
+      if (boucliers > 0) {
+        // Le bouclier protège la série et est consommé.
+        boucliers -= 1;
+        nouvelleSerie = {
+          ...nouvelleSerie,
+          derniereSemaine: derniereSemaineAttendue,
+        };
+      } else {
+        // Sans bouclier, la série est interrompue.
+        nouvelleSerie = {
+          ...nouvelleSerie,
+          nombre: 0,
+          derniereSemaine: null,
+        };
+      }
+    }
+
+    nouvelleSerie.semaineVerifiee = semaine;
+  }
+
+  const nouvellesValidations = infos.quetes.filter(
+    (quete) => quete.faite && !ancienEtat.validees.includes(quete.id),
+  );
 
   for (const quete of nouvellesValidations) {
     xpGagnes += quete.recompense;
@@ -137,18 +178,19 @@ export function majQuetesHebdo(etat) {
     xpGagnes += RECOMPENSES.toutes;
   }
 
-  const serie = etat.serieQuetes || { nombre: 0, derniereSemaine: null };
+  // Une seule quête principale suffit à valider la semaine.
   const auMoinsUneQuete = infos.quetes.some((quete) => quete.faite);
   const bonusSerie = auMoinsUneQuete && !ancienEtat.bonusSerie;
 
-  let nouvelleSerie = serie;
-
   if (bonusSerie) {
-    const consecutive = serie.derniereSemaine === semainePrecedente(semaine);
+    const consecutive =
+      nouvelleSerie.derniereSemaine === semainePrecedente(semaine);
 
     nouvelleSerie = {
-      nombre: consecutive ? serie.nombre + 1 : 1,
+      ...nouvelleSerie,
+      nombre: consecutive ? nouvelleSerie.nombre + 1 : 1,
       derniereSemaine: semaine,
+      semaineVerifiee: semaine,
     };
 
     xpGagnes += RECOMPENSES.serie;
@@ -156,6 +198,7 @@ export function majQuetesHebdo(etat) {
 
   resultat = {
     ...resultat,
+    boucliers,
     serieQuetes: nouvelleSerie,
     quetesHebdo: {
       semaine,
@@ -178,8 +221,8 @@ export function majQuetesHebdo(etat) {
   return resultat;
 }
 
-// Démonstration du parrainage : l'utilisateur doit avoir acheté
-// dans le commerce où l'achat de son ami est simulé.
+// Démonstration du parrainage.
+// L'utilisateur doit avoir acheté dans le commerce où l'achat de son ami est simulé.
 export function validerParrainageDemo(etat) {
   const infos = getQuetesHebdo(etat);
 
