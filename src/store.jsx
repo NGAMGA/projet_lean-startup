@@ -1,5 +1,4 @@
 
-
 import { createContext, useContext, useEffect, useState } from "react";
 import {
   appliquerAchat,
@@ -16,6 +15,11 @@ const CLE = "roka-demo-v1";
 const COMMERCE_TEST = "atelier-septentrion";
 
 function completerEtat(etat) {
+  const {
+    achatsEnAttente: anciennesDemandes,
+    ...etatSansAttente
+  } = etat;
+
   const mouvementsExistants = Array.isArray(etat.mouvementsSolde)
     ? etat.mouvementsSolde
     : (etat.historique || [])
@@ -29,7 +33,7 @@ function completerEtat(etat) {
         }));
 
   return {
-    ...etat,
+    ...etatSansAttente,
     mouvementsSolde: mouvementsExistants,
     boucliers: Math.min(1, Math.max(0, Number(etat.boucliers) || 0)),
     serieQuetes: etat.serieQuetes || {
@@ -37,7 +41,6 @@ function completerEtat(etat) {
       derniereSemaine: null,
       semaineVerifiee: null,
     },
-    achatsEnAttente: etat.achatsEnAttente || [],
     campagneCommercant: etat.campagneCommercant || null,
     participationCampagne: etat.participationCampagne || null,
   };
@@ -95,61 +98,17 @@ export function StoreProvider({ children }) {
 
     acheter: (shopId, montant) => {
       const r = appliquerAchat(etat, shopId, montant);
-      const nouvelEtat = majQuetesHebdo(r.etat);
 
-      setEtat(nouvelEtat);
-      return r.recap;
-    },
-
-    demanderValidationAchat: (shopId, montant) => {
-      const demande = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        shopId,
-        montant,
-        date: new Date().toISOString(),
-        client: etat.nom,
-        statut: "en_attente",
-      };
-
-      setEtat((ancien) => ({
-        ...ancien,
-        achatsEnAttente: [
-          ...(ancien.achatsEnAttente || []),
-          demande,
-        ],
-      }));
-
-      return demande.id;
-    },
-
-    validerAchatEnAttente: (demandeId) => {
-      const demande = (etat.achatsEnAttente || []).find(
-        (a) => a.id === demandeId,
-      );
-
-      if (!demande) return null;
-
-      const r = appliquerAchat(
-        etat,
-        demande.shopId,
-        demande.montant,
-      );
-
-      let nouvelEtat = majQuetesHebdo({
-        ...r.etat,
-        achatsEnAttente: etat.achatsEnAttente.filter(
-          (a) => a.id !== demandeId,
-        ),
-      });
-
+      let nouvelEtat = r.etat;
       let bonusQuete = 0;
 
+      // La progression de la campagne est mise à jour immédiatement.
       const campagne = nouvelEtat.campagneCommercant;
       const participation = nouvelEtat.participationCampagne;
 
       if (
         campagne?.active &&
-        campagne.shopId === demande.shopId &&
+        campagne.shopId === shopId &&
         participation?.campagneId === campagne.id
       ) {
         const achatsValides = participation.achatsValides + 1;
@@ -175,6 +134,9 @@ export function StoreProvider({ children }) {
           nouvelEtat = ajouterXP(nouvelEtat, bonusQuete);
         }
       }
+
+      // Les missions hebdomadaires sont recalculées après chaque achat.
+      nouvelEtat = majQuetesHebdo(nouvelEtat);
 
       setEtat(nouvelEtat);
 
@@ -264,4 +226,3 @@ export function StoreProvider({ children }) {
 export function useStore() {
   return useContext(Ctx);
 }
-

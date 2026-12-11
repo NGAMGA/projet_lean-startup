@@ -5,7 +5,6 @@ import {
   Trophy,
   X,
   Zap,
-  Clock,
 } from "lucide-react";
 import { useStore } from "../store.jsx";
 import { appliquerAchat } from "../data/gamification.js";
@@ -16,7 +15,6 @@ import {
 import { fmtEuro, fmtSolde } from "../utils.js";
 
 const MONTANTS_RAPIDES = [10, 25, 60, 250];
-const SHOP_AVEC_VALIDATION = "atelier-septentrion";
 
 function lireMontant(texte) {
   const n = parseFloat(String(texte).replace(",", "."));
@@ -27,7 +25,6 @@ function Feuille({ shopIdInitial }) {
   const {
     etat,
     acheter,
-    demanderValidationAchat,
     fermerSimulation,
   } = useStore();
 
@@ -36,12 +33,9 @@ function Feuille({ shopIdInitial }) {
   );
   const [texte, setTexte] = useState("12");
   const [recap, setRecap] = useState(null);
-  const [enAttente, setEnAttente] = useState(false);
 
   const montant = lireMontant(texte);
   const commerce = trouverCommerce(shopId);
-
-  const validationMarchand = shopId === SHOP_AVEC_VALIDATION;
 
   const apercu = useMemo(
     () =>
@@ -53,12 +47,6 @@ function Feuille({ shopIdInitial }) {
 
   const valider = () => {
     if (!montant) return;
-
-    if (validationMarchand) {
-      demanderValidationAchat(shopId, montant);
-      setEnAttente(true);
-      return;
-    }
 
     setRecap(acheter(shopId, montant));
   };
@@ -81,11 +69,7 @@ function Feuille({ shopIdInitial }) {
             </span>
 
             <h2 className="mt-2 font-display text-2xl font-extrabold text-brand">
-              {recap
-                ? "Passage validé !"
-                : enAttente
-                  ? "Achat envoyé !"
-                  : "Passage en caisse"}
+              {recap ? "Passage validé !" : "Passage en caisse"}
             </h2>
           </div>
 
@@ -98,12 +82,12 @@ function Feuille({ shopIdInitial }) {
           </button>
         </div>
 
-        {!recap && !enAttente ? (
+        {!recap ? (
           <>
             <p className="mb-4 text-sm font-semibold text-muted">
-              {validationMarchand
-                ? "Ton achat sera transmis à l'espace commerçant. Les récompenses seront attribuées après validation."
-                : "En vrai, le commerçant scanne ton QR et saisit le montant. Ici, on simule le passage en caisse."}
+              Dans cette démonstration, ton achat est enregistré
+              immédiatement. Tes récompenses et tes missions sont
+              actualisées automatiquement.
             </p>
 
             <label className="text-sm font-extrabold text-brand">
@@ -157,9 +141,7 @@ function Feuille({ shopIdInitial }) {
               {apercu ? (
                 <>
                   <p className="text-sm font-extrabold text-muted">
-                    {validationMarchand
-                      ? "Récompenses estimées après validation"
-                      : "Tu vas gagner"}
+                    Tu vas gagner
                   </p>
 
                   <p className="font-display text-2xl font-extrabold text-brand">
@@ -188,31 +170,9 @@ function Feuille({ shopIdInitial }) {
               onClick={valider}
               className="w-full rounded-full bg-brand py-4 text-lg font-extrabold text-brand-pale shadow-cta transition active:scale-[0.98] disabled:opacity-40"
             >
-              {validationMarchand
-                ? "Envoyer au commerçant"
-                : `Valider chez ${commerce?.nom}`}
+              Valider l'achat
             </button>
           </>
-        ) : enAttente ? (
-          <div className="py-5 text-center">
-            <Clock size={58} className="mx-auto mb-4 text-sun-dark" />
-
-            <h3 className="font-display text-2xl font-extrabold">
-              En attente de validation
-            </h3>
-
-            <p className="mt-3 text-sm font-semibold text-muted">
-              Ton achat chez Atelier Septentrion a été transmis au commerçant.
-              Rends-toi dans l'espace commerçant de la démonstration pour le valider.
-            </p>
-
-            <button
-              onClick={fermerSimulation}
-              className="mt-6 w-full rounded-full bg-brand py-4 font-extrabold text-white"
-            >
-              Continuer
-            </button>
-          </div>
         ) : (
           <Resultat recap={recap} fermer={fermerSimulation} />
         )}
@@ -279,6 +239,14 @@ function Resultat({ recap, fermer }) {
             </span>
           }
         />
+
+        {recap.bonusQuete > 0 && (
+          <Ligne
+            label="Bonus de campagne"
+            valeur={`+${recap.bonusQuete} XP`}
+            fort
+          />
+        )}
       </div>
 
       {recap.parcoursTermines.map((p) => (

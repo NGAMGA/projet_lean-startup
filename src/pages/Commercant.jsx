@@ -1,11 +1,10 @@
 
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  CheckCircle2,
   Store,
   Gift,
-  Clock,
   Target,
   ExternalLink,
 } from "lucide-react";
@@ -19,7 +18,6 @@ export default function Commercant() {
   const {
     etat,
     creerCampagne,
-    validerAchatEnAttente,
     desactiverCampagne,
   } = useStore();
 
@@ -40,10 +38,6 @@ export default function Commercant() {
       ? etat.participationCampagne
       : null;
 
-  const demandes = (etat.achatsEnAttente || []).filter(
-    (a) => a.shopId === SHOP_ID,
-  );
-
   const publier = (e) => {
     e.preventDefault();
 
@@ -55,18 +49,6 @@ export default function Commercant() {
     });
 
     setMessage("La quête a été publiée avec succès !");
-  };
-
-  const valider = (demande) => {
-    const recap = validerAchatEnAttente(demande.id);
-
-    if (!recap) return;
-
-    setMessage(
-      recap.bonusQuete > 0
-        ? `Achat validé ! Le client reçoit ${recap.xp + recap.bonusQuete} XP au total.`
-        : `Achat validé ! Le client reçoit ${recap.xp} XP.`,
-    );
   };
 
   if (!commerce) {
@@ -82,7 +64,7 @@ export default function Commercant() {
         ← Retour aux quêtes
       </Link>
 
-      <Titre sous="Gérez vos quêtes et les achats de vos clients.">
+      <Titre sous="Gérez vos quêtes et suivez la participation des clients.">
         Espace commerçant
       </Titre>
 
@@ -113,7 +95,8 @@ export default function Commercant() {
 
         <p className="mt-3 rounded-xl bg-sun-soft p-3 text-xs font-semibold">
           Démonstration Roka : cet espace ne constitue pas un compte officiel
-          du commerçant. Aucune collaboration n'est présumée.
+          du commerçant. Aucune collaboration n'est présumée. Les achats
+          affichés dans cette démonstration sont simulés.
         </p>
       </section>
 
@@ -254,54 +237,6 @@ export default function Commercant() {
           )}
         </section>
       )}
-
-      <section className="mt-5 rounded-3xl border border-line bg-white p-4 shadow-card">
-        <div className="mb-3 flex items-center gap-2">
-          <Clock size={22} />
-          <h2 className="font-display text-xl font-extrabold">
-            Achats à valider
-          </h2>
-          <span className="ml-auto rounded-full bg-sun-soft px-3 py-1 text-sm font-extrabold">
-            {demandes.length}
-          </span>
-        </div>
-
-        {demandes.length === 0 ? (
-          <p className="text-sm font-semibold text-muted">
-            Aucun achat en attente pour le moment.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {demandes.map((demande) => (
-              <div
-                key={demande.id}
-                className="rounded-2xl border border-line p-3"
-              >
-                <div className="flex justify-between gap-2">
-                  <div>
-                    <p className="font-extrabold">{demande.client}</p>
-                    <p className="text-sm font-semibold text-muted">
-                      {new Date(demande.date).toLocaleString("fr-FR")}
-                    </p>
-                  </div>
-
-                  <p className="font-display text-xl font-extrabold">
-                    {demande.montant.toFixed(2)} €
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => valider(demande)}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3 font-extrabold text-white"
-                >
-                  <CheckCircle2 size={18} />
-                  Valider cet achat
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
 
       {message && (
         <p className="mt-4 rounded-2xl bg-sun-soft p-3 text-sm font-bold">
