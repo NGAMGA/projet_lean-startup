@@ -1,290 +1,384 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   CheckCircle2,
-  Gift,
+  ChevronRight,
   Flame,
-  Sparkles,
-  Store,
-  Clock,
+  Gift,
+  MapPin,
   Shield,
+  Sparkles,
+  Target,
 } from "lucide-react";
+
 import { useStore } from "../store.jsx";
 import { getQuetesHebdo } from "../data/quetes.js";
 import { Barre, Page, Titre } from "../components/ui.jsx";
 
-function CarteQuete({ quete }) {
+function CarteMission({ mission, active, onClick }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-4 shadow-card">
-      <div className="flex items-start gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-2xl">
-          {quete.emoji}
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full rounded-3xl border bg-white p-4 text-left shadow-card transition active:scale-[0.98] ${
+        active
+          ? "border-2 border-brand"
+          : "border-line"
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-soft text-3xl">
+          {mission.emoji}
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="font-display text-lg font-extrabold text-brand">
-              {quete.titre}
-            </h2>
-            {quete.faite && (
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-muted">
+              Mission {mission.numero || "bonus"}
+            </p>
+
+            {mission.faite ? (
               <CheckCircle2 className="shrink-0 text-green-600" size={22} />
+            ) : (
+              <ChevronRight className="shrink-0 text-muted" size={22} />
             )}
           </div>
 
-          <p className="mt-1 text-sm font-semibold text-muted">
-            {quete.description}
-          </p>
-
-          <div className="mt-3 flex items-center justify-between">
-            <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-extrabold text-brand">
-              +{quete.recompense} XP
-            </span>
-            <span
-              className={`text-xs font-extrabold ${
-                quete.faite ? "text-green-700" : "text-muted"
-              }`}
-            >
-              {quete.faite ? "Terminée" : "À accomplir"}
-            </span>
-          </div>
+          <h3 className="mt-1 font-display text-lg font-extrabold text-brand">
+            {mission.titre}
+          </h3>
         </div>
       </div>
+
+      <p className="mt-3 text-sm font-semibold text-muted">
+        {mission.description}
+      </p>
+
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-xs font-extrabold text-brand">
+          {mission.faite ? "Mission terminée" : "Découvrir la mission"}
+        </span>
+
+        <span className="text-xs font-bold text-muted">
+          {mission.progression}/{mission.objectif}
+        </span>
+      </div>
+
+      <div className="mt-2">
+        <Barre
+          pct={(mission.progression / mission.objectif) * 100}
+        />
+      </div>
+    </button>
+  );
+}
+
+function DetailMission({ mission, fermer }) {
+  return (
+    <section className="mt-5 rounded-3xl border-2 border-sun bg-white p-5 shadow-card">
+      <button
+        type="button"
+        onClick={fermer}
+        className="mb-4 inline-flex items-center gap-2 text-sm font-extrabold text-brand"
+      >
+        <ArrowLeft size={18} />
+        Retour aux missions
+      </button>
+
+      <div className="flex items-center gap-3">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sun-soft text-3xl">
+          {mission.emoji}
+        </span>
+
+        <div className="flex-1">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-muted">
+            Détail de la mission
+          </p>
+
+          <h2 className="font-display text-xl font-extrabold text-brand">
+            {mission.titre}
+          </h2>
+        </div>
+
+        {mission.faite && (
+          <CheckCircle2 className="shrink-0 text-green-600" size={25} />
+        )}
+      </div>
+
+      <p className="mt-4 font-semibold leading-relaxed text-muted">
+        {mission.description}
+      </p>
+
+      <div className="mt-5 rounded-2xl bg-brand-pale p-4">
+        <h3 className="font-display font-extrabold text-brand">
+          Comment réussir cette mission ?
+        </h3>
+
+        <ol className="mt-3 space-y-3">
+          {mission.instructions.map((instruction, index) => (
+            <li key={index} className="flex items-start gap-3">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-extrabold text-white">
+                {index + 1}
+              </span>
+
+              <span className="pt-1 text-sm font-semibold">
+                {instruction}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="mt-5">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-sm font-extrabold text-brand">
+            Ta progression
+          </span>
+
+          <span className="text-sm font-extrabold text-muted">
+            {mission.progression}/{mission.objectif}
+          </span>
+        </div>
+
+        <Barre
+          pct={(mission.progression / mission.objectif) * 100}
+        />
+      </div>
+
+      {mission.faite ? (
+        <div className="mt-5 rounded-2xl bg-green-50 p-4 text-center">
+          <CheckCircle2 className="mx-auto mb-2 text-green-600" size={30} />
+
+          <p className="font-extrabold text-green-700">
+            Mission accomplie !
+          </p>
+
+          <p className="mt-1 text-sm font-semibold text-green-700">
+            Bravo, tu as réussi ce défi.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-5 flex items-center gap-2 text-sm font-bold text-muted">
+            <Gift size={19} />
+            Une surprise peut t'attendre à la fin de ta mission.
+          </div>
+
+          <Link
+            to="/boutiques"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-extrabold text-white shadow-cta"
+          >
+            <MapPin size={19} />
+            Découvrir les boutiques
+          </Link>
+        </>
+      )}
     </section>
   );
 }
 
 export default function Quetes() {
-  const {
-    etat,
-    validerParrainage,
-    rejoindreCampagne,
-  } = useStore();
+  const { etat, ouvrirBoosters } = useStore();
 
   const infos = getQuetesHebdo(etat);
 
-  const nombreFaites = infos.quetes.filter((q) => q.faite).length;
-  const parrainagePossible = infos.achats.length > 0;
-  const parrainageFait = infos.quetes.find(
-    (q) => q.id === "parrainage",
-  )?.faite;
+  const [missionActive, setMissionActive] = useState(null);
 
-  const campagne = etat.campagneCommercant?.active
-    ? etat.campagneCommercant
-    : null;
+  const missions = infos.quetes;
 
-  const participation =
-    etat.participationCampagne?.campagneId === campagne?.id
-      ? etat.participationCampagne
-      : null;
+  const mystere = infos.mystere;
 
-  const achatEnAttente = (etat.achatsEnAttente || []).some(
-    (a) => a.shopId === "atelier-septentrion",
-  );
-
-  const boucliers = etat.boucliers || 0;
+  const missionSelectionnee =
+    missions.find((mission) => mission.id === missionActive) ||
+    (missionActive === "mystere" ? mystere : null);
 
   return (
     <Page>
-      <Titre sous="Relève des défis, gagne des XP et fais grandir ta série.">
-        Mes quêtes
+      <Titre sous="Relève les défis, découvre les commerces locaux et fais grandir ta série.">
+        Quêtes
       </Titre>
 
-      <section className="rounded-[1.75rem] bg-brand p-5 text-brand-pale shadow-card">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-bold text-brand-pale/80">
-              Ma série hebdomadaire
-            </p>
-            <p className="mt-1 font-display text-4xl font-extrabold">
-              {infos.serie} {infos.serie > 1 ? "semaines" : "semaine"}
-            </p>
-          </div>
-          <Flame size={42} className="text-sun" />
-        </div>
-
-        <p className="mt-3 text-sm font-semibold text-brand-pale/80">
-          Termine au moins une quête principale chaque semaine pour conserver ta série.
-        </p>
-
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/15 p-3">
-          <Shield size={25} className="shrink-0 text-sun" />
-          <div className="flex-1">
-            <p className="font-extrabold">
-              {boucliers} {boucliers > 1 ? "boucliers disponibles" : "bouclier disponible"}
-            </p>
-            <p className="text-xs font-semibold text-brand-pale/80">
-              Un bouclier protège ta série si tu manques une semaine. Il est rare et se gagne dans les boosters.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <div className="mb-3 mt-7 flex items-center justify-between">
-        <h2 className="font-display text-xl font-extrabold text-brand">
-          L'aventure de la semaine
-        </h2>
-        <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-extrabold text-brand">
-          {nombreFaites}/3
-        </span>
-      </div>
-
-      <Barre pct={(nombreFaites / 3) * 100} className="mb-4" />
-
-      <div className="space-y-3">
-        {infos.quetes.map((quete) => (
-          <CarteQuete key={quete.id} quete={quete} />
-        ))}
-      </div>
-
-      {campagne && (
-        <section className="mt-5 rounded-3xl border-2 border-sun bg-white p-4 shadow-card">
+      {/* AVENTURE DE LA SEMAINE */}
+      <section className="overflow-hidden rounded-[1.75rem] border-2 border-sun bg-white shadow-card">
+        <div className="bg-sun-soft p-5">
           <div className="flex items-center gap-2">
-            <Store size={22} />
-            <span className="text-xs font-extrabold uppercase tracking-wide text-muted">
-              Quête d'un commerçant
+            <Sparkles size={19} className="text-brand" />
+
+            <span className="text-xs font-extrabold uppercase tracking-widest text-brand">
+              Quête de la semaine
             </span>
           </div>
 
-          <h2 className="mt-3 font-display text-xl font-extrabold">
-            {campagne.titre}
+          <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight text-brand">
+            {infos.aventure.titre}
           </h2>
 
-          <p className="mt-1 text-sm font-semibold text-muted">
-            {campagne.description}
+          <p className="mt-3 text-sm font-semibold leading-relaxed text-brand-deep">
+            {infos.aventure.introduction}
           </p>
+        </div>
 
-          <p className="mt-3 text-sm font-bold">
-            Atelier Septentrion · {campagne.objectif} achats nécessaires
-          </p>
-
-          <p className="mt-1 font-extrabold text-brand">
-            Récompense : +{campagne.recompenseXP} XP
-          </p>
-
-          {!participation ? (
-            <button
-              onClick={rejoindreCampagne}
-              className="mt-4 w-full rounded-full bg-brand py-3 font-extrabold text-white"
-            >
-              Rejoindre la quête
-            </button>
-          ) : (
-            <div className="mt-4">
-              <div className="mb-2 flex justify-between text-sm font-bold">
-                <span>Ma progression</span>
-                <span>
-                  {participation.achatsValides}/{campagne.objectif}
-                </span>
-              </div>
-
-              <Barre
-                pct={Math.min(
-                  100,
-                  (participation.achatsValides / campagne.objectif) * 100,
-                )}
-              />
-
-              <p className="mt-2 text-sm font-bold">
-                {participation.terminee
-                  ? "Bravo ! Ta récompense a été attribuée."
-                  : "Effectue tes achats et attends leur validation par le commerçant."}
-              </p>
+        <div className="p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Target size={21} className="text-brand" />
+              <span className="font-extrabold text-brand">
+                Ton aventure
+              </span>
             </div>
-          )}
 
-          <Link
-            to="/boutique/atelier-septentrion"
-            className="mt-4 block text-center text-sm font-extrabold text-brand underline"
-          >
-            Découvrir la boutique
-          </Link>
-        </section>
-      )}
+            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-brand">
+              {infos.nombreFaites}/3 missions
+            </span>
+          </div>
 
-      {achatEnAttente && (
-        <section className="mt-4 flex items-start gap-3 rounded-2xl bg-sun-soft p-4">
-          <Clock size={22} className="shrink-0" />
-          <p className="text-sm font-semibold">
-            Ton achat chez Atelier Septentrion attend la validation du commerçant.
-            Tes récompenses seront attribuées après validation.
+          <div className="mt-3">
+            <Barre pct={(infos.nombreFaites / 3) * 100} />
+          </div>
+
+          <p className="mt-3 text-xs font-semibold text-muted">
+            Tu as toute la semaine pour accomplir tes missions. Les défis sont centrés sur tes achats dans les commerces partenaires.
           </p>
-        </section>
-      )}
+        </div>
+      </section>
 
-      <section className="mt-4 rounded-3xl border-2 border-dashed border-brand/30 bg-white p-4">
+      {/* SÉRIE HEBDOMADAIRE */}
+      <section className="mt-5 rounded-3xl bg-sun-soft p-4">
         <div className="flex items-center gap-3">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sun-soft text-2xl">
-            {infos.surprise.emoji}
-          </span>
+          <Flame size={35} className="text-brand" />
+
           <div className="flex-1">
-            <p className="font-display text-lg font-extrabold text-brand">
-              {infos.surprise.titre}
+            <p className="text-sm font-extrabold text-brand">
+              Ta série hebdomadaire
             </p>
-            <p className="text-sm font-semibold text-muted">
-              {infos.surprise.description}
+
+            <p className="font-display text-2xl font-extrabold text-brand">
+              {infos.serie} {infos.serie > 1 ? "semaines" : "semaine"}
             </p>
           </div>
-          {infos.surprise.faite && (
-            <CheckCircle2 className="text-green-600" />
-          )}
         </div>
 
-        <p className="mt-3 text-sm font-extrabold text-brand">
-          Récompense : +{infos.surprise.recompense} XP
+        <p className="mt-3 text-sm font-semibold text-brand-deep">
+          Termine au moins une mission principale chaque semaine pour continuer ta série.
         </p>
-      </section>
 
-      <section className="mt-4 rounded-3xl bg-sun-soft p-4">
-        <div className="flex items-center gap-2 font-display text-lg font-extrabold text-brand-deep">
-          <Sparkles size={20} />
-          Bonus de la semaine
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-3">
+          <Shield size={25} className="shrink-0 text-brand" />
+
+          <div className="flex-1">
+            <p className="font-extrabold text-brand">
+              {infos.boucliers} bouclier{infos.boucliers > 1 ? "s" : ""}
+            </p>
+
+            <p className="text-xs font-semibold text-muted">
+              Un bouclier peut protéger ta série si tu manques une semaine. Il se gagne aléatoirement dans un booster.
+            </p>
+          </div>
         </div>
-
-        <p className="mt-1 text-sm font-semibold text-brand-deep">
-          Termine les trois quêtes principales et gagne 100 XP supplémentaires.
-        </p>
-
-        <p className="mt-2 text-sm font-extrabold text-brand-deep">
-          {nombreFaites === 3
-            ? "Bravo, toutes les quêtes sont terminées !"
-            : "Il te reste des quêtes à terminer."}
-        </p>
       </section>
 
-      <section className="mt-4 rounded-3xl border border-line bg-white p-4">
-        <div className="flex items-center gap-2 font-display text-lg font-extrabold text-brand">
-          <Gift size={20} />
-          Parrainage — démonstration
-        </div>
+      {/* MISSIONS PRINCIPALES */}
+      <div className="mb-3 mt-7">
+        <h2 className="font-display text-xl font-extrabold text-brand">
+          Les missions de la semaine
+        </h2>
 
-        <p className="mt-2 text-sm font-semibold text-muted">
-          Simule l'achat de ton ami dans le même commerce où tu as déjà acheté.
+        <p className="mt-1 text-sm font-semibold text-muted">
+          Choisis une mission pour découvrir ce que tu dois accomplir.
         </p>
+      </div>
 
-        <button
-          type="button"
-          disabled={!parrainagePossible || parrainageFait}
-          onClick={validerParrainage}
-          className="mt-3 w-full rounded-full bg-brand px-4 py-3 font-extrabold text-brand-pale disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {parrainageFait
-            ? "Parrainage validé"
-            : parrainagePossible
-              ? "Simuler l'achat de mon ami"
-              : "Effectue d'abord un achat cette semaine"}
-        </button>
-      </section>
+      <div className="space-y-3">
+        {missions.map((mission) => (
+          <CarteMission
+            key={mission.id}
+            mission={mission}
+            active={missionActive === mission.id}
+            onClick={() =>
+              setMissionActive(
+                missionActive === mission.id ? null : mission.id,
+              )
+            }
+          />
+        ))}
+      </div>
 
-      <Link
-        to="/commercant"
-        className="mt-5 block rounded-full border-2 border-line bg-white py-3 text-center font-extrabold"
-      >
-        Espace commerçant — Démonstration
-      </Link>
+      {/* MISSION MYSTÈRE */}
+      <div className="mb-3 mt-7">
+        <h2 className="font-display text-xl font-extrabold text-brand">
+          Une surprise se prépare...
+        </h2>
+      </div>
 
-      <p className="mt-5 text-center text-xs font-semibold text-muted">
-        Les quêtes non terminées expirent à la fin de la semaine.
-        Tes XP déjà gagnés restent acquis.
+      {mystere.disponible ? (
+        <CarteMission
+          mission={mystere}
+          active={missionActive === "mystere"}
+          onClick={() =>
+            setMissionActive(
+              missionActive === "mystere" ? null : "mystere",
+            )
+          }
+        />
+      ) : (
+        <section className="rounded-3xl border-2 border-dashed border-brand/30 bg-white p-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sun-soft text-2xl">
+              🔒
+            </span>
+
+            <div className="flex-1">
+              <p className="font-display font-extrabold text-brand">
+                Mission mystère
+              </p>
+
+              <p className="mt-1 text-sm font-semibold text-muted">
+                Une nouvelle mission sera dévoilée mercredi.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* DÉTAIL DE LA MISSION SÉLECTIONNÉE */}
+      {missionSelectionnee && (
+        <DetailMission
+          mission={missionSelectionnee}
+          fermer={() => setMissionActive(null)}
+        />
+      )}
+
+      {/* BOOSTERS */}
+      {etat.boosters > 0 && (
+        <section className="mt-6 rounded-3xl border border-sun bg-white p-4">
+          <div className="flex items-center gap-3">
+            <Gift size={28} className="text-brand" />
+
+            <div className="flex-1">
+              <p className="font-display font-extrabold text-brand">
+                Tes boosters t'attendent !
+              </p>
+
+              <p className="text-sm font-semibold text-muted">
+                Tu en possèdes {etat.boosters}. Ouvre-les pour découvrir tes surprises.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={ouvrirBoosters}
+            className="mt-4 w-full rounded-full bg-brand py-3 font-extrabold text-white"
+          >
+            Ouvrir mes boosters
+          </button>
+        </section>
+      )}
+
+      <p className="mt-6 text-center text-xs font-semibold text-muted">
+        Les missions non terminées expirent à la fin de la semaine. Tes XP et tes récompenses déjà obtenus restent acquis.
       </p>
     </Page>
   );

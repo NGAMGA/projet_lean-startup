@@ -1,16 +1,33 @@
 
-
 import { NIVEAUX } from "./gamification.js";
 import { trouverCommerce } from "./commerces.js";
 
-const RECOMPENSES = {
-  achat: 25,
-  categories: 50,
-  parrainage: 100,
-  surprise: 30,
-  toutes: 100,
-  serie: 20,
-};
+const AVENTURES = [
+  {
+    titre: "Le mystère des boutiques",
+    emoji: "🗝️",
+    introduction:
+      "Une mystérieuse aventure commence à Rennes. Trois missions t'attendent pour découvrir les pépites cachées des commerces locaux.",
+  },
+  {
+    titre: "La chasse aux pépites locales",
+    emoji: "💎",
+    introduction:
+      "De nouvelles découvertes t'attendent ! Pars explorer les commerces rennais et relève les défis de cette semaine.",
+  },
+  {
+    titre: "Le secret des artisans",
+    emoji: "🔎",
+    introduction:
+      "Certains trésors se trouvent juste au coin de la rue. Ouvre les portes des commerces locaux pour résoudre cette aventure.",
+  },
+  {
+    titre: "L'expédition des quartiers",
+    emoji: "🧭",
+    introduction:
+      "Cette semaine, change tes habitudes et pars à la découverte de nouveaux commerces dans les quartiers de Rennes.",
+  },
+];
 
 export function semaineActuelle(date = new Date()) {
   const lundi = new Date(date);
@@ -26,12 +43,21 @@ function semainePrecedente(semaine) {
   return semaineActuelle(date);
 }
 
+function aventureActuelle(semaine) {
+  const [annee, mois, jour] = semaine.split("-").map(Number);
+  const numero = Math.floor(
+    Date.UTC(annee, mois - 1, jour) / (7 * 24 * 60 * 60 * 1000),
+  );
+
+  return AVENTURES[numero % AVENTURES.length];
+}
+
+// Utilisé notamment par les récompenses des campagnes commerçants.
 export function ajouterXP(etat, xp) {
   let resultat = {
     ...etat,
     xp: (etat.xp || 0) + xp,
     boosters: etat.boosters || 0,
-    boucliers: etat.boucliers || 0,
     niveauxAtteints: etat.niveauxAtteints || [1],
   };
 
@@ -42,8 +68,12 @@ export function ajouterXP(etat, xp) {
     ) {
       resultat = {
         ...resultat,
-        niveauxAtteints: [...resultat.niveauxAtteints, niveau.niveau],
-        boosters: resultat.boosters + (niveau.gain.boosters || 0),
+        niveauxAtteints: [
+          ...resultat.niveauxAtteints,
+          niveau.niveau,
+        ],
+        boosters:
+          resultat.boosters + (niveau.gain?.boosters || 0),
       };
     }
   }
@@ -54,8 +84,15 @@ export function ajouterXP(etat, xp) {
 export function getQuetesHebdo(etat) {
   const semaine = semaineActuelle();
 
-  const achats = (etat.historique || []).filter(
-    (achat) => semaineActuelle(new Date(achat.date)) === semaine,
+  const historique = etat.historique || [];
+
+  const achats = historique.filter(
+    (achat) =>
+      semaineActuelle(new Date(achat.date)) === semaine,
+  );
+
+  const commercesAchetes = new Set(
+    achats.map((achat) => achat.shopId),
   );
 
   const familles = new Set(
@@ -64,46 +101,101 @@ export function getQuetesHebdo(etat) {
       .filter(Boolean),
   );
 
-  const parrainageValide = Boolean(etat.parrainagesHebdo?.[semaine]);
+  const debutSemaine = new Date(`${semaine}T00:00:00`).getTime();
+
+  const commercesDejaConnus = new Set(
+    historique
+      .filter(
+        (achat) => new Date(achat.date).getTime() < debutSemaine,
+      )
+      .map((achat) => achat.shopId),
+  );
+
+  const achatsNouveaux = achats.filter(
+    (achat) => !commercesDejaConnus.has(achat.shopId),
+  );
+
+  const serie = etat.serieQuetes?.nombre || 0;
+
+  const quetes = [
+    {
+      id: "achat",
+      numero: "01",
+      titre: "Le premier indice",
+      emoji: "🗝️",
+      description:
+        "Trouve une boutique partenaire et effectue ton premier achat de la semaine.",
+      instructions: [
+        "Découvre les commerces partenaires de Roka.",
+        "Choisis une boutique locale.",
+        "Effectue un achat et fais-le valider.",
+      ],
+      progression: Math.min(achats.length, 1),
+      objectif: 1,
+      faite: achats.length >= 1,
+    },
+    {
+      id: "categories",
+      numero: "02",
+      titre: "Deux univers, une ville",
+      emoji: "🧭",
+      description:
+        "Découvre deux univers commerciaux différents grâce à tes achats.",
+      instructions: [
+        "Choisis une première catégorie de commerce.",
+        "Effectue un achat dans une boutique de cette catégorie.",
+        "Découvre une autre catégorie et effectue un nouvel achat.",
+      ],
+      progression: Math.min(familles.size, 2),
+      objectif: 2,
+      faite: familles.size >= 2,
+    },
+    {
+      id: "boutiques",
+      numero: "03",
+      titre: "Le grand tour",
+      emoji: "🏘️",
+      description:
+        "Pars à la découverte de trois commerces partenaires différents.",
+      instructions: [
+        "Choisis un premier commerce partenaire.",
+        "Découvre deux autres commerces différents.",
+        "Effectue un achat dans chacun d'eux.",
+      ],
+      progression: Math.min(commercesAchetes.size, 3),
+      objectif: 3,
+      faite: commercesAchetes.size >= 3,
+    },
+  ];
+
+  const mystereDisponible = new Date().getDay() >= 3;
+
+  const mystere = {
+    id: "mystere",
+    titre: "Le détour inattendu",
+    emoji: "🎁",
+    description:
+      "Une nouvelle découverte t'attend. Achète dans un commerce que tu n'avais encore jamais visité.",
+    instructions: [
+      "Trouve un commerce partenaire que tu n'as jamais visité.",
+      "Découvre ce qu'il propose.",
+      "Effectue un achat dans ce commerce.",
+    ],
+    progression: Math.min(achatsNouveaux.length, 1),
+    objectif: 1,
+    faite: achatsNouveaux.length > 0,
+    disponible: mystereDisponible,
+  };
 
   return {
     semaine,
-    achats,
-    serie: etat.serieQuetes?.nombre || 0,
+    aventure: aventureActuelle(semaine),
+    serie,
     boucliers: etat.boucliers || 0,
-    quetes: [
-      {
-        id: "achat",
-        titre: "Premier achat de la semaine",
-        description: "Effectue un achat dans une boutique partenaire.",
-        emoji: "🛍️",
-        recompense: RECOMPENSES.achat,
-        faite: achats.length >= 1,
-      },
-      {
-        id: "categories",
-        titre: "Explore deux univers",
-        description: "Achète dans deux boutiques de catégories différentes.",
-        emoji: "🧭",
-        recompense: RECOMPENSES.categories,
-        faite: familles.size >= 2,
-      },
-      {
-        id: "parrainage",
-        titre: "Fais découvrir Roka",
-        description: "Parraine un ami qui effectue son premier achat dans le même commerce.",
-        emoji: "🤝",
-        recompense: RECOMPENSES.parrainage,
-        faite: parrainageValide,
-      },
-    ],
-    surprise: {
-      titre: "La surprise de la semaine",
-      description: "Effectue trois achats dans la semaine.",
-      emoji: "🎁",
-      recompense: RECOMPENSES.surprise,
-      faite: achats.length >= 3,
-    },
+    achats,
+    nombreFaites: quetes.filter((q) => q.faite).length,
+    quetes,
+    mystere,
   };
 }
 
@@ -112,24 +204,25 @@ export function majQuetesHebdo(etat) {
   const semaine = infos.semaine;
 
   const ancienneSemaine = etat.quetesHebdo?.semaine;
+
   const ancienEtat =
     ancienneSemaine === semaine
       ? etat.quetesHebdo
-      : { semaine, validees: [], bonusToutes: false, bonusSerie: false };
+      : {
+          semaine,
+          validees: [],
+          bonusSerie: false,
+        };
 
-  let resultat = { ...etat };
-  let xpGagnes = 0;
-
-  // Vérification du passage à une nouvelle semaine.
-  const serie = etat.serieQuetes || {
+  let serie = etat.serieQuetes || {
     nombre: 0,
     derniereSemaine: null,
     semaineVerifiee: null,
   };
 
-  let nouvelleSerie = { ...serie };
   let boucliers = etat.boucliers || 0;
 
+  // Vérifie si une semaine a été manquée.
   if (serie.semaineVerifiee !== semaine) {
     const derniereSemaineAttendue = semainePrecedente(semaine);
 
@@ -138,107 +231,64 @@ export function majQuetesHebdo(etat) {
       serie.derniereSemaine !== derniereSemaineAttendue
     ) {
       if (boucliers > 0) {
-        // Le bouclier protège la série et est consommé.
         boucliers -= 1;
-        nouvelleSerie = {
-          ...nouvelleSerie,
+
+        serie = {
+          ...serie,
           derniereSemaine: derniereSemaineAttendue,
         };
       } else {
-        // Sans bouclier, la série est interrompue.
-        nouvelleSerie = {
-          ...nouvelleSerie,
+        serie = {
+          ...serie,
           nombre: 0,
           derniereSemaine: null,
         };
       }
     }
 
-    nouvelleSerie.semaineVerifiee = semaine;
+    serie = {
+      ...serie,
+      semaineVerifiee: semaine,
+    };
   }
 
-  const nouvellesValidations = infos.quetes.filter(
-    (quete) => quete.faite && !ancienEtat.validees.includes(quete.id),
-  );
+  // Une seule quête principale accomplie suffit à valider la semaine.
+  const auMoinsUneQuete = infos.quetes.some((q) => q.faite);
 
-  for (const quete of nouvellesValidations) {
-    xpGagnes += quete.recompense;
-  }
-
-  const surpriseDejaValidee = ancienEtat.validees.includes("surprise");
-
-  if (infos.surprise.faite && !surpriseDejaValidee) {
-    xpGagnes += RECOMPENSES.surprise;
-  }
-
-  const toutesTerminees = infos.quetes.every((quete) => quete.faite);
-  const bonusToutes = toutesTerminees && !ancienEtat.bonusToutes;
-
-  if (bonusToutes) {
-    xpGagnes += RECOMPENSES.toutes;
-  }
-
-  // Une seule quête principale suffit à valider la semaine.
-  const auMoinsUneQuete = infos.quetes.some((quete) => quete.faite);
-  const bonusSerie = auMoinsUneQuete && !ancienEtat.bonusSerie;
+  const bonusSerie =
+    auMoinsUneQuete && !ancienEtat.bonusSerie;
 
   if (bonusSerie) {
     const consecutive =
-      nouvelleSerie.derniereSemaine === semainePrecedente(semaine);
+      serie.derniereSemaine === semainePrecedente(semaine);
 
-    nouvelleSerie = {
-      ...nouvelleSerie,
-      nombre: consecutive ? nouvelleSerie.nombre + 1 : 1,
+    serie = {
+      ...serie,
+      nombre: consecutive ? serie.nombre + 1 : 1,
       derniereSemaine: semaine,
       semaineVerifiee: semaine,
     };
-
-    xpGagnes += RECOMPENSES.serie;
   }
 
-  resultat = {
-    ...resultat,
+  const validees = infos.quetes
+    .filter((q) => q.faite)
+    .map((q) => q.id);
+
+  return {
+    ...etat,
     boucliers,
-    serieQuetes: nouvelleSerie,
+    serieQuetes: serie,
     quetesHebdo: {
       semaine,
-      validees: [
-        ...new Set([
-          ...ancienEtat.validees,
-          ...nouvellesValidations.map((quete) => quete.id),
-          ...(infos.surprise.faite ? ["surprise"] : []),
-        ]),
-      ],
-      bonusToutes: ancienEtat.bonusToutes || bonusToutes,
+      validees: [...new Set([...ancienEtat.validees, ...validees])],
       bonusSerie: ancienEtat.bonusSerie || bonusSerie,
     },
   };
-
-  if (xpGagnes > 0) {
-    resultat = ajouterXP(resultat, xpGagnes);
-  }
-
-  return resultat;
 }
 
-// Démonstration du parrainage.
-// L'utilisateur doit avoir acheté dans le commerce où l'achat de son ami est simulé.
+// Conservé pour ne pas casser l'ancien appel dans store.jsx.
 export function validerParrainageDemo(etat) {
-  const infos = getQuetesHebdo(etat);
-
-  if (infos.achats.length === 0) {
-    return etat;
-  }
-
-  const commerceId = infos.achats[0].shopId;
-
-  const nouvelEtat = {
-    ...etat,
-    parrainagesHebdo: {
-      ...(etat.parrainagesHebdo || {}),
-      [infos.semaine]: commerceId,
-    },
-  };
-
-  return majQuetesHebdo(nouvelEtat);
+  return etat;
 }
+
+
