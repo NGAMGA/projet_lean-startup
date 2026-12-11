@@ -1,5 +1,13 @@
 
-import { CheckCircle2, Gift, Flame, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  CheckCircle2,
+  Gift,
+  Flame,
+  Sparkles,
+  Store,
+  Clock,
+} from "lucide-react";
 import { useStore } from "../store.jsx";
 import { getQuetesHebdo } from "../data/quetes.js";
 import { Barre, Page, Titre } from "../components/ui.jsx";
@@ -41,12 +49,32 @@ function CarteQuete({ quete }) {
 }
 
 export default function Quetes() {
-  const { etat, validerParrainage } = useStore();
+  const {
+    etat,
+    validerParrainage,
+    rejoindreCampagne,
+  } = useStore();
+
   const infos = getQuetesHebdo(etat);
 
   const nombreFaites = infos.quetes.filter((q) => q.faite).length;
   const parrainagePossible = infos.achats.length > 0;
-  const parrainageFait = infos.quetes.find((q) => q.id === "parrainage")?.faite;
+  const parrainageFait = infos.quetes.find(
+    (q) => q.id === "parrainage",
+  )?.faite;
+
+  const campagne = etat.campagneCommercant?.active
+    ? etat.campagneCommercant
+    : null;
+
+  const participation =
+    etat.participationCampagne?.campagneId === campagne?.id
+      ? etat.participationCampagne
+      : null;
+
+  const achatEnAttente = (etat.achatsEnAttente || []).some(
+    (a) => a.shopId === "atelier-septentrion",
+  );
 
   return (
     <Page>
@@ -66,6 +94,7 @@ export default function Quetes() {
           </div>
           <Flame size={42} className="text-sun" />
         </div>
+
         <p className="mt-3 text-sm font-semibold text-brand-pale/80">
           Termine au moins une quête chaque semaine pour conserver ta série.
         </p>
@@ -88,6 +117,81 @@ export default function Quetes() {
         ))}
       </div>
 
+      {campagne && (
+        <section className="mt-5 rounded-3xl border-2 border-sun bg-white p-4 shadow-card">
+          <div className="flex items-center gap-2">
+            <Store size={22} />
+            <span className="text-xs font-extrabold uppercase tracking-wide text-muted">
+              Quête d'un commerçant
+            </span>
+          </div>
+
+          <h2 className="mt-3 font-display text-xl font-extrabold">
+            {campagne.titre}
+          </h2>
+
+          <p className="mt-1 text-sm font-semibold text-muted">
+            {campagne.description}
+          </p>
+
+          <p className="mt-3 text-sm font-bold">
+            Atelier Septentrion · {campagne.objectif} achats nécessaires
+          </p>
+
+          <p className="mt-1 font-extrabold text-brand">
+            Récompense : +{campagne.recompenseXP} XP
+          </p>
+
+          {!participation ? (
+            <button
+              onClick={rejoindreCampagne}
+              className="mt-4 w-full rounded-full bg-brand py-3 font-extrabold text-white"
+            >
+              Rejoindre la quête
+            </button>
+          ) : (
+            <div className="mt-4">
+              <div className="mb-2 flex justify-between text-sm font-bold">
+                <span>Ma progression</span>
+                <span>
+                  {participation.achatsValides}/{campagne.objectif}
+                </span>
+              </div>
+
+              <Barre
+                pct={Math.min(
+                  100,
+                  (participation.achatsValides / campagne.objectif) * 100,
+                )}
+              />
+
+              <p className="mt-2 text-sm font-bold">
+                {participation.terminee
+                  ? "Bravo ! Ta récompense a été attribuée."
+                  : "Effectue tes achats et attends leur validation par le commerçant."}
+              </p>
+            </div>
+          )}
+
+          <Link
+            to="/boutique/atelier-septentrion"
+            className="mt-4 block text-center text-sm font-extrabold text-brand underline"
+          >
+            Découvrir la boutique
+          </Link>
+        </section>
+      )}
+
+      {achatEnAttente && (
+        <section className="mt-4 flex items-start gap-3 rounded-2xl bg-sun-soft p-4">
+          <Clock size={22} className="shrink-0" />
+          <p className="text-sm font-semibold">
+            Ton achat chez Atelier Septentrion attend la validation du commerçant.
+            Tes récompenses seront attribuées après validation.
+          </p>
+        </section>
+      )}
+
       <section className="mt-4 rounded-3xl border-2 border-dashed border-brand/30 bg-white p-4">
         <div className="flex items-center gap-3">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sun-soft text-2xl">
@@ -105,6 +209,7 @@ export default function Quetes() {
             <CheckCircle2 className="text-green-600" />
           )}
         </div>
+
         <p className="mt-3 text-sm font-extrabold text-brand">
           Récompense : +{infos.surprise.recompense} XP
         </p>
@@ -115,11 +220,15 @@ export default function Quetes() {
           <Sparkles size={20} />
           Bonus de la semaine
         </div>
+
         <p className="mt-1 text-sm font-semibold text-brand-deep">
           Termine les trois quêtes principales et gagne 100 XP supplémentaires.
         </p>
+
         <p className="mt-2 text-sm font-extrabold text-brand-deep">
-          {nombreFaites === 3 ? "Bravo, toutes les quêtes sont terminées !" : "Il te reste des quêtes à terminer."}
+          {nombreFaites === 3
+            ? "Bravo, toutes les quêtes sont terminées !"
+            : "Il te reste des quêtes à terminer."}
         </p>
       </section>
 
@@ -128,9 +237,9 @@ export default function Quetes() {
           <Gift size={20} />
           Parrainage — démonstration
         </div>
+
         <p className="mt-2 text-sm font-semibold text-muted">
-          Dans cette version de démonstration, tu peux simuler l'achat de ton ami
-          dans le même commerce où tu as déjà effectué un achat cette semaine.
+          Simule l'achat de ton ami dans le même commerce où tu as déjà acheté.
         </p>
 
         <button
@@ -147,8 +256,16 @@ export default function Quetes() {
         </button>
       </section>
 
+      <Link
+        to="/commercant"
+        className="mt-5 block rounded-full border-2 border-line bg-white py-3 text-center font-extrabold"
+      >
+        Espace commerçant — Démonstration
+      </Link>
+
       <p className="mt-5 text-center text-xs font-semibold text-muted">
-        Les quêtes non terminées expirent à la fin de la semaine. Tes XP déjà gagnés restent acquis.
+        Les quêtes non terminées expirent à la fin de la semaine.
+        Tes XP déjà gagnés restent acquis.
       </p>
     </Page>
   );

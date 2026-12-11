@@ -181,7 +181,7 @@ export const commerces = [
     description:
       "Boutique-atelier de bijoux : chevalières, bagues, colliers, bracelets, boucles d'oreilles. Réparation de bijoux.",
     // Horaires issus d'un annuaire en ligne (mar-sam 11h-19h)
-    horaires: h([2, 3, 4, 5, 6], "11:00", "19:00"),
+    horaires: h([3, 4, 5, 6], "11:00", "18:00"),
   },
   {
     id: "la-bijouterie-ethique",

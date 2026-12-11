@@ -1,10 +1,18 @@
 
+
 import { useEffect, useRef } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
+
 import TopBar from "./components/TopBar.jsx";
 import BottomNav from "./components/BottomNav.jsx";
 import SimulateSheet from "./components/SimulateSheet.jsx";
 import BoosterModal from "./components/BoosterModal.jsx";
+
 import Explorer from "./pages/Explorer.jsx";
 import MaCarte from "./pages/MaCarte.jsx";
 import Boutiques from "./pages/Boutiques.jsx";
@@ -14,6 +22,7 @@ import Fiche from "./pages/Fiche.jsx";
 import Recompenses from "./pages/Recompenses.jsx";
 import Parcours from "./pages/Parcours.jsx";
 import Historique from "./pages/Historique.jsx";
+import Commercant from "./pages/Commercant.jsx";
 
 function PanneauCote() {
   return (
@@ -21,17 +30,21 @@ function PanneauCote() {
       <p className="font-display text-6xl font-extrabold tracking-tight text-brand-dark">
         Roka
       </p>
+
       <p className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink">
         Consommer local, ça rapporte.
       </p>
+
       <ul className="mt-6 space-y-3 text-lg font-semibold text-muted">
         <li>🗺️ Une carte interactive pour repérer les commerçants locaux</li>
         <li>📲 Un QR code unique à présenter en caisse à chaque achat</li>
         <li>💶 En un scan : du cashback en euros et des points de fidélité</li>
         <li>🎮 Des quêtes et des récompenses pour encourager les découvertes</li>
       </ul>
+
       <p className="mt-8 rounded-2xl bg-white/70 p-4 text-sm font-bold text-muted">
-        Prototype (MVP) : commerces réels de Rennes, cashback simulé. Aucun partenariat ni paiement réel.
+        Prototype (MVP) : commerces réels de Rennes, cashback simulé.
+        Aucun partenariat ni paiement réel.
       </p>
     </aside>
   );
@@ -58,10 +71,14 @@ export default function App() {
         >
           <Routes>
             <Route path="/" element={<Explorer />} />
-            <Route path="/carte" element={<Navigate to="/boutiques" replace />} />
+            <Route
+              path="/carte"
+              element={<Navigate to="/boutiques" replace />}
+            />
             <Route path="/ma-carte" element={<MaCarte />} />
             <Route path="/boutiques" element={<Boutiques />} />
             <Route path="/quetes" element={<Quetes />} />
+            <Route path="/commercant" element={<Commercant />} />
             <Route path="/compte" element={<Compte />} />
             <Route path="/boutique/:id" element={<Fiche />} />
             <Route path="/recompenses" element={<Recompenses />} />

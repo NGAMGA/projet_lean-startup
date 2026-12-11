@@ -1,12 +1,24 @@
 
+
 import { useMemo, useState } from "react";
-import { CheckCircle2, PartyPopper, Trophy, X, Zap } from "lucide-react";
+import {
+  CheckCircle2,
+  PartyPopper,
+  Trophy,
+  X,
+  Zap,
+  Clock,
+} from "lucide-react";
 import { useStore } from "../store.jsx";
 import { appliquerAchat } from "../data/gamification.js";
-import { commercesParDistance, trouverCommerce } from "../data/commerces.js";
+import {
+  commercesParDistance,
+  trouverCommerce,
+} from "../data/commerces.js";
 import { fmtEuro, fmtSolde } from "../utils.js";
 
 const MONTANTS_RAPIDES = [10, 25, 60, 250];
+const SHOP_AVEC_VALIDATION = "atelier-septentrion";
 
 function lireMontant(texte) {
   const n = parseFloat(String(texte).replace(",", "."));
@@ -14,22 +26,50 @@ function lireMontant(texte) {
 }
 
 function Feuille({ shopIdInitial }) {
-  const { etat, acheter, fermerSimulation } = useStore();
-  const [shopId, setShopId] = useState(shopIdInitial || commercesParDistance[0].id);
+  const {
+    etat,
+    acheter,
+    demanderValidationAchat,
+    fermerSimulation,
+  } = useStore();
+
+  const [shopId, setShopId] = useState(
+    shopIdInitial || commercesParDistance[0].id,
+  );
   const [texte, setTexte] = useState("12");
   const [recap, setRecap] = useState(null);
+  const [enAttente, setEnAttente] = useState(false);
 
   const montant = lireMontant(texte);
+  const commerce = trouverCommerce(shopId);
+
+  const validationMarchand = shopId === SHOP_AVEC_VALIDATION;
 
   const apercu = useMemo(
-    () => (montant ? appliquerAchat(etat, shopId, montant).recap : null),
+    () =>
+      montant
+        ? appliquerAchat(etat, shopId, montant).recap
+        : null,
     [etat, shopId, montant],
   );
 
-  const commerce = trouverCommerce(shopId);
+  const valider = () => {
+    if (!montant) return;
+
+    if (validationMarchand) {
+      demanderValidationAchat(shopId, montant);
+      setEnAttente(true);
+      return;
+    }
+
+    setRecap(acheter(shopId, montant));
+  };
 
   return (
-    <div className="absolute inset-0 z-50 flex items-end bg-ink/55" onClick={fermerSimulation}>
+    <div
+      className="absolute inset-0 z-50 flex items-end bg-ink/55"
+      onClick={fermerSimulation}
+    >
       <div
         className="anim-rise max-h-[92%] w-full overflow-y-auto rounded-t-[2rem] bg-white p-5 pb-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -41,8 +81,13 @@ function Feuille({ shopIdInitial }) {
             <span className="rounded-full bg-sun-soft px-2.5 py-0.5 text-xs font-extrabold text-brand-deep">
               MODE DÉMO
             </span>
+
             <h2 className="mt-2 font-display text-2xl font-extrabold text-brand">
-              {recap ? "Passage validé !" : "Passage en caisse"}
+              {recap
+                ? "Passage validé !"
+                : enAttente
+                  ? "Achat envoyé !"
+                  : "Passage en caisse"}
             </h2>
           </div>
 
@@ -55,10 +100,12 @@ function Feuille({ shopIdInitial }) {
           </button>
         </div>
 
-        {!recap ? (
+        {!recap && !enAttente ? (
           <>
             <p className="mb-4 text-sm font-semibold text-muted">
-              En vrai, le commerçant scanne ton QR et saisit le montant. Ici, on joue la scène pour voir tes récompenses arriver.
+              {validationMarchand
+                ? "Ton achat sera transmis à l'espace commerçant. Les récompenses seront attribuées après validation."
+                : "En vrai, le commerçant scanne ton QR et saisit le montant. Ici, on simule le passage en caisse."}
             </p>
 
             <label className="text-sm font-extrabold text-brand">
@@ -98,7 +145,9 @@ function Feuille({ shopIdInitial }) {
                   key={m}
                   onClick={() => setTexte(String(m))}
                   className={`rounded-full px-4 py-1.5 text-sm font-extrabold ${
-                    montant === m ? "bg-brand text-brand-pale" : "bg-brand-soft text-brand"
+                    montant === m
+                      ? "bg-brand text-brand-pale"
+                      : "bg-brand-soft text-brand"
                   }`}
                 >
                   {m} €
@@ -109,16 +158,24 @@ function Feuille({ shopIdInitial }) {
             <div className="mb-5 rounded-3xl bg-brand-pale p-4">
               {apercu ? (
                 <>
-                  <p className="text-sm font-extrabold text-muted">Tu vas gagner</p>
+                  <p className="text-sm font-extrabold text-muted">
+                    {validationMarchand
+                      ? "Récompenses estimées après validation"
+                      : "Tu vas gagner"}
+                  </p>
+
                   <p className="font-display text-2xl font-extrabold text-brand">
                     +{fmtSolde(apercu.cashbackEuros)}
                     <span className="text-base text-muted">
                       {" "}et +{apercu.points} points
                     </span>
                   </p>
+
                   <p className="mt-1 text-sm font-bold text-brand">
                     +{apercu.xp} XP
-                    {apercu.combo ? " · combo x2 : points doublés !" : ""}
+                    {apercu.combo
+                      ? " · combo x2 : points doublés !"
+                      : ""}
                   </p>
                 </>
               ) : (
@@ -130,12 +187,34 @@ function Feuille({ shopIdInitial }) {
 
             <button
               disabled={!montant}
-              onClick={() => setRecap(acheter(shopId, montant))}
+              onClick={valider}
               className="w-full rounded-full bg-brand py-4 text-lg font-extrabold text-brand-pale shadow-cta transition active:scale-[0.98] disabled:opacity-40"
             >
-              Valider chez {commerce.nom}
+              {validationMarchand
+                ? "Envoyer au commerçant"
+                : `Valider chez ${commerce?.nom}`}
             </button>
           </>
+        ) : enAttente ? (
+          <div className="py-5 text-center">
+            <Clock size={58} className="mx-auto mb-4 text-sun-dark" />
+
+            <h3 className="font-display text-2xl font-extrabold">
+              En attente de validation
+            </h3>
+
+            <p className="mt-3 text-sm font-semibold text-muted">
+              Ton achat chez Atelier Septentrion a été transmis au commerçant.
+              Rends-toi dans l'espace commerçant de la démonstration pour le valider.
+            </p>
+
+            <button
+              onClick={fermerSimulation}
+              className="mt-6 w-full rounded-full bg-brand py-4 font-extrabold text-white"
+            >
+              Continuer
+            </button>
+          </div>
         ) : (
           <Resultat recap={recap} fermer={fermerSimulation} />
         )}
@@ -148,7 +227,13 @@ function Ligne({ label, valeur, fort }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <span className="font-bold text-muted">{label}</span>
-      <span className={fort ? "font-display text-xl font-extrabold text-brand" : "font-extrabold text-brand"}>
+      <span
+        className={
+          fort
+            ? "font-display text-xl font-extrabold text-brand"
+            : "font-extrabold text-brand"
+        }
+      >
         {valeur}
       </span>
     </div>
@@ -158,7 +243,11 @@ function Ligne({ label, valeur, fort }) {
 function Resultat({ recap, fermer }) {
   return (
     <div className="anim-pop text-center">
-      <CheckCircle2 size={64} className="mx-auto mb-2 text-mint" strokeWidth={2} />
+      <CheckCircle2
+        size={64}
+        className="mx-auto mb-2 text-mint"
+        strokeWidth={2}
+      />
 
       <p className="mb-4 font-bold text-muted">
         Chez {recap.commerce.nom}
@@ -174,7 +263,11 @@ function Resultat({ recap, fermer }) {
         />
 
         <Ligne
-          label={recap.combo ? "Points de fidélité (combo x2)" : "Points de fidélité"}
+          label={
+            recap.combo
+              ? "Points de fidélité (combo x2)"
+              : "Points de fidélité"
+          }
           valeur={`+${recap.points} points`}
           fort
         />
@@ -198,7 +291,8 @@ function Resultat({ recap, fermer }) {
           <Trophy className="shrink-0 text-brand-deep" />
           <p className="text-sm font-bold text-brand-deep">
             Parcours « {p.nom} » terminé ! +
-            {recap.bonusParcours / recap.parcoursTermines.length} points et le badge {p.badge}.
+            {recap.bonusParcours / recap.parcoursTermines.length} points
+            et le badge {p.badge}.
           </p>
         </div>
       ))}

@@ -1,22 +1,44 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { appliquerAchat, ouvrirBooster, etatInitial } from "./data/gamification.js";
-import { majQuetesHebdo, validerParrainageDemo } from "./data/quetes.js";
+import {
+  appliquerAchat,
+  ouvrirBooster,
+  etatInitial,
+} from "./data/gamification.js";
+import {
+  ajouterXP,
+  majQuetesHebdo,
+  validerParrainageDemo,
+} from "./data/quetes.js";
 
 const CLE = "roka-demo-v1";
+const COMMERCE_TEST = "atelier-septentrion";
+
+function completerEtat(etat) {
+  return {
+    ...etat,
+    achatsEnAttente: etat.achatsEnAttente || [],
+    campagneCommercant: etat.campagneCommercant || null,
+    participationCampagne: etat.participationCampagne || null,
+  };
+}
 
 function charger() {
   try {
     const brut = localStorage.getItem(CLE);
+
     if (brut) {
       const e = JSON.parse(brut);
-      if (e && e.version === 3) return majQuetesHebdo(e);
+
+      if (e && e.version === 3) {
+        return completerEtat(majQuetesHebdo(e));
+      }
     }
   } catch {
     /* stockage indisponible */
   }
 
-  return etatInitial();
+  return completerEtat(etatInitial());
 }
 
 const Ctx = createContext(null);
@@ -24,18 +46,22 @@ const Ctx = createContext(null);
 export function StoreProvider({ children }) {
   const [etat, setEtat] = useState(charger);
   const [boosterOuvert, setBoosterOuvert] = useState(false);
-  const [simulation, setSimulation] = useState({ ouverte: false, shopId: null });
+  const [simulation, setSimulation] = useState({
+    ouverte: false,
+    shopId: null,
+  });
 
   useEffect(() => {
     try {
       localStorage.setItem(CLE, JSON.stringify(etat));
     } catch {
-      /* ignoré */
+      /* stockage indisponible */
     }
   }, [etat]);
 
   const valeur = {
     etat,
+
     boosterOuvert,
     ouvrirBoosters: () => setBoosterOuvert(true),
     fermerBoosters: () => setBoosterOuvert(false),
@@ -46,6 +72,7 @@ export function StoreProvider({ children }) {
     fermerSimulation: () =>
       setSimulation({ ouverte: false, shopId: null }),
 
+    // Achat classique : récompenses immédiatement simulées.
     acheter: (shopId, montant) => {
       const r = appliquerAchat(etat, shopId, montant);
       const nouvelEtat = majQuetesHebdo(r.etat);
@@ -54,21 +81,176 @@ export function StoreProvider({ children }) {
       return r.recap;
     },
 
+    // Achat chez Atelier Septentrion : demande de validation.
+    demanderValidationAchat: (shopId, montant) => {
+      const demande = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        shopId,
+        montant,
+        date: new Date().toISOString(),
+        client: etat.nom,
+        statut: "en_attente",
+      };
+
+      setEtat((ancien) => ({
+        ...ancien,
+        achatsEnAttente: [
+          ...(ancien.achatsEnAttente || []),
+          demande,
+        ],
+      }));
+
+      return demande.id;
+    },
+
+    // Le commerçant valide une demande.
+    validerAchatEnAttente: (demandeId) => {
+      const demande = (etat.achatsEnAttente || []).find(
+        (a) => a.id === demandeId,
+      );
+
+      // Une demande déjà validée ne peut pas être récompensée deux fois.
+      if (!demande) return null;
+
+      const r = appliquerAchat(
+        etat,
+        demande.shopId,
+        demande.montant,
+      );
+
+      let nouvelEtat = majQuetesHebdo({
+        ...r.etat,
+        achatsEnAttente: etat.achatsEnAttente.filter(
+          (a) => a.id !== demandeId,
+        ),
+      });
+
+      let bonusQuete = 0;
+
+      const campagne = nouvelEtat.campagneCommercant;
+      const participation = nouvelEtat.participationCampagne;
+
+      if (
+        campagne?.active &&
+        campagne.shopId === demande.shopId &&
+        participation?.campagneId === campagne.id
+      ) {
+        const achatsValides = participation.achatsValides + 1;
+        const objectifAtteint = achatsValides >= campagne.objectif;
+
+        const recompenseRecue =
+          participation.recompenseRecue || objectifAtteint;
+
+        if (
+          objectifAtteint &&
+          !participation.recompenseRecue
+        ) {
+          bonusQuete = campagne.recompenseXP;
+        }
+
+        nouvelEtat = {
+          ...nouvelEtat,
+          participationCampagne: {
+            ...participation,
+            achatsValides,
+            recompenseRecue,
+            terminee: objectifAtteint,
+          },
+        };
+
+        // Utilise le calcul existant des niveaux et des boosters.
+        if (bonusQuete > 0) {
+          nouvelEtat = ajouterXP(nouvelEtat, bonusQuete);
+        }
+      }
+
+      setEtat(nouvelEtat);
+
+      return {
+        ...r.recap,
+        bonusQuete,
+      };
+    },
+
+    // Le client rejoint la quête publiée.
+    rejoindreCampagne: () => {
+      const campagne = etat.campagneCommercant;
+
+      if (!campagne?.active) return;
+
+      if (
+        etat.participationCampagne?.campagneId === campagne.id
+      ) {
+        return;
+      }
+
+      setEtat((ancien) => ({
+        ...ancien,
+        participationCampagne: {
+          campagneId: campagne.id,
+          achatsValides: 0,
+          recompenseRecue: false,
+          terminee: false,
+          rejointLe: new Date().toISOString(),
+        },
+      }));
+    },
+
+    // Le commerçant publie une nouvelle quête.
+    creerCampagne: ({ titre, description, objectif, recompenseXP }) => {
+      const campagne = {
+        id: `campagne-${Date.now()}`,
+        shopId: COMMERCE_TEST,
+        titre,
+        description,
+        objectif: Number(objectif),
+        recompenseXP: Number(recompenseXP),
+        active: true,
+        creeeLe: new Date().toISOString(),
+      };
+
+      setEtat((ancien) => ({
+        ...ancien,
+        campagneCommercant: campagne,
+        participationCampagne: null,
+      }));
+
+      return campagne;
+    },
+
+    desactiverCampagne: () => {
+      setEtat((ancien) => ({
+        ...ancien,
+        campagneCommercant: ancien.campagneCommercant
+          ? {
+              ...ancien.campagneCommercant,
+              active: false,
+            }
+          : null,
+      }));
+    },
+
     validerParrainage: () => {
       setEtat((ancien) => validerParrainageDemo(ancien));
     },
 
     ouvrirUnBooster: () => {
       const r = ouvrirBooster(etat);
+
       if (!r) return null;
+
       setEtat(r.etat);
       return r;
     },
 
     donnerBooster: () =>
-      setEtat((e) => ({ ...e, boosters: e.boosters + 1 })),
+      setEtat((ancien) => ({
+        ...ancien,
+        boosters: ancien.boosters + 1,
+      })),
 
-    reinitialiser: () => setEtat(etatInitial()),
+    reinitialiser: () =>
+      setEtat(completerEtat(etatInitial())),
   };
 
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;

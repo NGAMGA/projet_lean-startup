@@ -25,7 +25,7 @@ function semainePrecedente(semaine) {
   return semaineActuelle(date);
 }
 
-function ajouterXP(etat, xp) {
+export function ajouterXP(etat, xp) {
   let resultat = {
     ...etat,
     xp: (etat.xp || 0) + xp,
