@@ -1,0 +1,231 @@
+
+/* =========================================
+   IDENTITÉ VISUELLE ROKA
+   Fond général : blanc
+   Typographie : prune
+   Couleurs graphiques : jaune, corail, crème
+========================================= */
+
+:root {
+  --roka-yellow: #FFB319;
+  --roka-coral: #FF5146;
+  --roka-cream: #F8E9CF;
+  --roka-plum: #40233D;
+  --roka-white: #FFFFFF;
+}
+
+/* Fond général */
+html,
+body,
+#root {
+  background: var(--roka-white);
+  color: var(--roka-plum);
+}
+
+body,
+.page-bg {
+  background: var(--roka-white) !important;
+  color: var(--roka-plum);
+}
+
+/* Application */
+.bg-brand-pale {
+  background-color: var(--roka-white) !important;
+}
+
+.bg-brand-soft,
+.bg-sun-soft,
+.bg-mint-soft {
+  background-color: var(--roka-cream) !important;
+}
+
+/* Boutons et éléments graphiques */
+.bg-brand {
+  background-color: var(--roka-yellow) !important;
+}
+
+.bg-brand-dark,
+.bg-brand-deep,
+.bg-sun {
+  background-color: var(--roka-yellow) !important;
+}
+
+.bg-coral,
+.bg-mint {
+  background-color: var(--roka-coral) !important;
+}
+
+.grad-sun {
+  background: linear-gradient(
+    135deg,
+    var(--roka-yellow),
+    var(--roka-coral)
+  ) !important;
+}
+
+/* En-têtes et grandes zones graphiques */
+.grad-header {
+  background: linear-gradient(
+    135deg,
+    var(--roka-cream),
+    var(--roka-white)
+  ) !important;
+  color: var(--roka-plum) !important;
+}
+
+.grad-hero {
+  background:
+    radial-gradient(
+      circle at 90% 10%,
+      rgb(255 179 25 / 0.35),
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      var(--roka-cream),
+      var(--roka-white)
+    ) !important;
+  color: var(--roka-plum) !important;
+}
+
+/* Typographie : prune uniquement */
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+label,
+a,
+button,
+input,
+textarea,
+select,
+.text-brand,
+.text-brand-dark,
+.text-brand-deep,
+.text-ink,
+.text-muted,
+.text-mint,
+.text-coral,
+.text-sun-dark,
+.text-white {
+  color: var(--roka-plum);
+}
+
+/* Les fonds de boutons peuvent conserver leurs couleurs */
+button.bg-brand,
+button.bg-brand-dark,
+button.bg-brand-deep,
+button.bg-sun,
+button.bg-mint,
+button.grad-sun {
+  color: var(--roka-plum) !important;
+}
+
+/* Barres de progression */
+.bg-brand .bg-white,
+.bg-white {
+  background-color: var(--roka-white);
+}
+
+.from-brand {
+  --tw-gradient-from: var(--roka-yellow) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(255 179 25 / 0) var(--tw-gradient-to-position);
+}
+
+.via-coral {
+  --tw-gradient-via: var(--roka-coral);
+}
+
+.to-coral {
+  --tw-gradient-to: var(--roka-coral);
+}
+
+.from-sun {
+  --tw-gradient-from: var(--roka-yellow) var(--tw-gradient-from-position);
+}
+
+.to-sun {
+  --tw-gradient-to: var(--roka-yellow);
+}
+
+/* Bordures et accents */
+.border-sun,
+.border-sun\/70 {
+  border-color: var(--roka-yellow) !important;
+}
+
+.border-brand {
+  border-color: var(--roka-coral) !important;
+}
+
+.ring-brand {
+  --tw-ring-color: var(--roka-yellow);
+}
+
+/* Cartes */
+.booster-pack {
+  background: linear-gradient(
+    145deg,
+    var(--roka-yellow),
+    var(--roka-coral)
+  ) !important;
+  color: var(--roka-plum) !important;
+}
+
+.booster-pack-seal {
+  background: var(--roka-cream) !important;
+  color: var(--roka-plum) !important;
+}
+
+.reward-card-back {
+  background: linear-gradient(
+    145deg,
+    var(--roka-cream),
+    var(--roka-yellow)
+  ) !important;
+  color: var(--roka-plum) !important;
+}
+
+.reward-card-front {
+  background: linear-gradient(
+    145deg,
+    var(--roka-cream),
+    var(--roka-white)
+  ) !important;
+  color: var(--roka-plum) !important;
+}
+
+/* Navigation */
+nav {
+  background-color: var(--roka-white);
+}
+
+nav a[aria-current="page"] {
+  color: var(--roka-plum);
+}
+
+/* Icônes de la carte */
+.pin-dot {
+  background: var(--roka-yellow);
+  color: var(--roka-plum);
+}
+
+.me-dot::after {
+  background: var(--roka-coral);
+}
+
+/* Lisibilité */
+input,
+textarea,
+select {
+  color: var(--roka-plum);
+}
+
+input::placeholder {
+  color: rgb(64 35 61 / 0.55);
+}

@@ -1,5 +1,7 @@
+
 import { createContext, useContext, useEffect, useState } from "react";
 import { appliquerAchat, ouvrirBooster, etatInitial } from "./data/gamification.js";
+import { majQuetesHebdo, validerParrainageDemo } from "./data/quetes.js";
 
 const CLE = "roka-demo-v1";
 
@@ -8,11 +10,12 @@ function charger() {
     const brut = localStorage.getItem(CLE);
     if (brut) {
       const e = JSON.parse(brut);
-      if (e && e.version === 3) return e;
+      if (e && e.version === 3) return majQuetesHebdo(e);
     }
   } catch {
-    /* stockage indisponible : on repart du profil de démo */
+    /* stockage indisponible */
   }
+
   return etatInitial();
 }
 
@@ -36,24 +39,35 @@ export function StoreProvider({ children }) {
     boosterOuvert,
     ouvrirBoosters: () => setBoosterOuvert(true),
     fermerBoosters: () => setBoosterOuvert(false),
+
     simulation,
-    ouvrirSimulation: (shopId = null) => setSimulation({ ouverte: true, shopId }),
-    fermerSimulation: () => setSimulation({ ouverte: false, shopId: null }),
-    // Applique un achat et renvoie le récapitulatif à afficher
+    ouvrirSimulation: (shopId = null) =>
+      setSimulation({ ouverte: true, shopId }),
+    fermerSimulation: () =>
+      setSimulation({ ouverte: false, shopId: null }),
+
     acheter: (shopId, montant) => {
       const r = appliquerAchat(etat, shopId, montant);
-      setEtat(r.etat);
+      const nouvelEtat = majQuetesHebdo(r.etat);
+
+      setEtat(nouvelEtat);
       return r.recap;
     },
-    // Ouvre un booster et renvoie { loot, niveauxGagnes } (ou null s'il n'en reste plus)
+
+    validerParrainage: () => {
+      setEtat((ancien) => validerParrainageDemo(ancien));
+    },
+
     ouvrirUnBooster: () => {
       const r = ouvrirBooster(etat);
       if (!r) return null;
       setEtat(r.etat);
       return r;
     },
-    // Outil de test : ajoute un booster pour pouvoir le tester à volonté
-    donnerBooster: () => setEtat((e) => ({ ...e, boosters: e.boosters + 1 })),
+
+    donnerBooster: () =>
+      setEtat((e) => ({ ...e, boosters: e.boosters + 1 })),
+
     reinitialiser: () => setEtat(etatInitial()),
   };
 

@@ -1,11 +1,12 @@
+
 import { NavLink } from "react-router-dom";
-import { Home, Map, QrCode, Search, User } from "lucide-react";
+import { Home, QrCode, Search, User, Target } from "lucide-react";
 
 const items = [
   { to: "/", label: "Accueil", Icon: Home, end: true },
-  { to: "/carte", label: "Carte", Icon: Map },
-  { to: "/ma-carte", label: "Ma carte", Icon: QrCode, centre: true },
   { to: "/boutiques", label: "Boutiques", Icon: Search },
+  { to: "/ma-carte", label: "Ma carte", Icon: QrCode, centre: true },
+  { to: "/quetes", label: "Quêtes", Icon: Target },
   { to: "/compte", label: "Compte", Icon: User },
 ];
 
